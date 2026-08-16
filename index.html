@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="preconnect" href="https://cdn.sanity.io" crossorigin />
+  <link rel="preconnect" href="https://kv5wjjmj.apicdn.sanity.io" crossorigin />
+  <link rel="preload" as="image" href="/textures/paper-texture.webp" type="image/webp" fetchpriority="high" crossorigin="anonymous">
+  <link rel="icon" type="image/png" href="/favico.png" />
+  <link rel="apple-touch-icon" href="/favico.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="hJ5aPZ41MvWj8wpgBteG7wWeOaKQk0TrSWgfKrTTE50" />
+  <meta name="google-site-verification" content="xHP9fuTfxKEJaZ1C9d_MYu1jQhgAsHJLSol3j5f55yA" />
+  <meta name="theme-color" content="#fafafa" />
+
+  <!-- SEO Meta Tags -->
+  <title>我们的 500 天</title>
+  <meta name="description"
+    content="记录我们恋爱 500 天的点滴 —— 游戏之门 · 旅行之门 · 告白之门" />
+  <meta name="author" content="我们" />
+  <meta name="keywords" content="恋爱500天, 纪念日, 3D网站, 我们的第500天" />
+  <meta name="robots" content="index, follow" />
+  <!-- TODO(deploy): 部署到 love-500-days 仓库后，恢复 <link rel="canonical" href="最终线上地址" /> -->
+
+  <!-- Open Graph (Facebook, LinkedIn, Discord) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="我们的 500 天" />
+  <meta property="og:description"
+    content="记录我们恋爱 500 天的点滴 —— 游戏之门 · 旅行之门 · 告白之门" />
+  <!-- TODO(deploy): 制作 og.png 放入 public/ 后恢复 og:image / og:url / twitter:image（最终线上地址） -->
+  <meta property="og:site_name" content="我们的 500 天" />
+  <meta property="og:locale" content="zh_CN" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="我们的 500 天" />
+  <meta name="twitter:description"
+    content="记录我们恋爱 500 天的点滴 —— 游戏之门 · 旅行之门 · 告白之门" />
+
+  <!-- Google Fonts: Hand-drawn + Primary -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Gloria+Hallelujah&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Preload bazowych tekstur używanych w preloaderze -->
+
+  <style>
+    /* Absolute SEO text hiding - completely accessible to Googlebot, invisible to users */
+    .sr-only-seo {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- SEO Fallback for WebGL SPAs -->
+  <div id="seo-content" class="sr-only-seo">
+    <header>
+      <h1>我们的 500 天</h1>
+      <p>记录我们恋爱 500 天的点滴 —— 游戏之门 · 旅行之门 · 告白之门</p>
+    </header>
+
+    <nav aria-label="主导航">
+      <ul>
+        <li><a href="/">首页（3D 走廊）</a></li>
+        <li><a href="/gallery">游戏之门 · 回忆长廊</a></li>
+        <li><a href="/studio">旅行之门 · 时光照片墙</a></li>
+        <li><a href="/contact">告白之门 · 写给你的信</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <article id="home-corridor">
+        <h2>一条为纪念恋爱 500 天而建的 3D 走廊</h2>
+        <p>
+          这是一个用 React Three Fiber 和 Three.js 从零打造的恋爱纪念网站。
+          走进手绘风格的 3D 走廊，三扇门分别通向我们一起玩过的游戏、一起去过的旅行，
+          以及一封写给彼此的告白信。
+        </p>
+      </article>
+    </main>
+  </div>
+
+  <!-- Noscript strict fallback -->
+  <noscript>
+    请开启 JavaScript，体验我们的 3D 恋爱纪念走廊。
+  </noscript>
+
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
+</html>
