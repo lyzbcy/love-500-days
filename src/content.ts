@@ -5,7 +5,7 @@ export const ANNIVERSARY_DAYS = 500;         // 纪念天数
 
 export interface GameEntry {
   title: string;      // 游戏名
-  image?: string;     // public/games/ 下的图片路径，如 "/games/genshin.jpg"
+  image?: string;     // public/games/ 下的图片路径，如 "./games/genshin.jpg"
   rank?: string;      // 段位/成就
   note: string;       // 我们的回忆文案
 }

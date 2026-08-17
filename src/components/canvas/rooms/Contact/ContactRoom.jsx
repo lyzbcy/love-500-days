@@ -113,13 +113,13 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     }, [isExiting, isTeleporting, hidePopup]);
 
     // Load Sea Texture
-    const seaTexture = useTexture("/textures/contact/faletopdown.webp");
+    const seaTexture = useTexture("./textures/contact/faletopdown.webp");
     // Load Molo Texture
-    const moloTexture = useTexture("/textures/contact/molo.webp");
+    const moloTexture = useTexture("./textures/contact/molo.webp");
     // Load Latarnia Texture
-    const latarniaTexture = useTexture("/textures/contact/latarnia.webp");
+    const latarniaTexture = useTexture("./textures/contact/latarnia.webp");
     // Load Statek Texture
-    const statekTexture = useTexture("/textures/contact/statek.webp");
+    const statekTexture = useTexture("./textures/contact/statek.webp");
 
 
     // Configure texture repeating (1:1 scale)
@@ -375,7 +375,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             {!isWarmup && (
                 <PositionalAudio
                     ref={audioRef}
-                    url="/sounds/szummorza.mp3"
+                    url="./sounds/szummorza.mp3"
                     distanceModel="exponential"
                     refDistance={AUDIO_SETTINGS.distance}
                     rolloffFactor={AUDIO_SETTINGS.rolloff}
@@ -417,7 +417,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             <SocialBarrel
                 position={isMobile ? [0, -0.7, -6] : [0, -0.7, -7]}
                 rotation={[0, 0, 0]}
-                texturePath="/textures/contact/beczka.webp"
+                texturePath="./textures/contact/beczka.webp"
                 label="告白信"
                 labelFont={CJK_FONT_URL}
                 onClick={handleMailSelect}

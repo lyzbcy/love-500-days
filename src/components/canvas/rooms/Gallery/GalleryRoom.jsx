@@ -322,12 +322,12 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     });
 
     // --- GEOMETRY & MATERIALS ---
-    const floorTexture = useTexture('/textures/gallery/floor.webp');
-    const railingTexture = useTexture('/textures/gallery/railing.webp');
-    const housesTexture = useTexture('/textures/gallery/domki.webp');
-    const cityTexture = useTexture('/textures/gallery/miastotlo.webp');
-    const birdTexture = useTexture('/textures/gallery/bird_gray.webp');
-    const clothespinTexture = useTexture('/textures/gallery/klamerka.webp');
+    const floorTexture = useTexture('./textures/gallery/floor.webp');
+    const railingTexture = useTexture('./textures/gallery/railing.webp');
+    const housesTexture = useTexture('./textures/gallery/domki.webp');
+    const cityTexture = useTexture('./textures/gallery/miastotlo.webp');
+    const birdTexture = useTexture('./textures/gallery/bird_gray.webp');
+    const clothespinTexture = useTexture('./textures/gallery/klamerka.webp');
 
     useEffect(() => {
         if (floorTexture) {
@@ -361,7 +361,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         const thresholdMat = new THREE.MeshBasicMaterial({
             color: '#e0e0e0',
             map: (() => {
-                const t = new THREE.TextureLoader().load('/textures/corridor/texturadoprogow.webp');
+                const t = new THREE.TextureLoader().load('./textures/corridor/texturadoprogow.webp');
                 t.colorSpace = THREE.SRGBColorSpace;
                 t.wrapS = t.wrapT = THREE.RepeatWrapping;
                 t.repeat.set(15 / 2.524, 1);
@@ -409,7 +409,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             {!isWarmup && (
                 <PositionalAudio
                     ref={audioRef}
-                    url="/sounds/szummiasta.mp3"
+                    url="./sounds/szummiasta.mp3"
                     distanceModel="exponential"
                     refDistance={AUDIO_SETTINGS.distance}
                     rolloffFactor={AUDIO_SETTINGS.rolloff}
@@ -1123,7 +1123,7 @@ const ProjectCard = memo(forwardRef(({ index, project, paperTexture, clothespinT
 
                 <PositionalAudio
                     ref={paperAudioRef}
-                    url="/sounds/papersound.mp3"
+                    url="./sounds/papersound.mp3"
                     distanceModel="exponential"
                     rolloffFactor={GALLERY_INTERACTION_AUDIO_SETTINGS.rolloff}
                     refDistance={GALLERY_INTERACTION_AUDIO_SETTINGS.distance}

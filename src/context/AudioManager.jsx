@@ -78,11 +78,11 @@ export const AudioProvider = ({ children }) => {
     const play = useCallback((soundName, { loop = false, volume = 1.0 } = {}) => {
         // Graceful degradation if files missing
         const soundPaths = {
-            'szumwiatru': '/sounds/szumwiatru.mp3', // Szum wiatru w pokoju About
-            'szummiasta': '/sounds/szummiasta.mp3', // Szum miasta w pokoju The Gallery
-            'uchyleniedrzwi': '/sounds/uchyleniedrzwi.mp3', // Skrzypienie przy najechaniu
-            'otwarciedrzwi': '/sounds/otwarciedrzwi.mp3',   // Otwarcie głównych/bocznych drzwi
-            'zamknieciedrzwi': '/sounds/zamknieciedrzwi.mp3' // Zamykanie drzwi
+            'szumwiatru': './sounds/szumwiatru.mp3', // Szum wiatru w pokoju About
+            'szummiasta': './sounds/szummiasta.mp3', // Szum miasta w pokoju The Gallery
+            'uchyleniedrzwi': './sounds/uchyleniedrzwi.mp3', // Skrzypienie przy najechaniu
+            'otwarciedrzwi': './sounds/otwarciedrzwi.mp3',   // Otwarcie głównych/bocznych drzwi
+            'zamknieciedrzwi': './sounds/zamknieciedrzwi.mp3' // Zamykanie drzwi
         };
         const path = soundPaths[soundName] || `/sounds/${soundName}.mp3`;
 

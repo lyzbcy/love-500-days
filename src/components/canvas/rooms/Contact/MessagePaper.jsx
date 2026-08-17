@@ -53,7 +53,7 @@ const MessagePaper = ({ position = [0, 0.05, 2] }) => {
     const backPaperRef = useRef(); // Back side of paper (white)
 
     // Load textures lazily via parent Suspense
-    const paperTexture = useTexture('/textures/contact/paper_form.webp');
+    const paperTexture = useTexture('./textures/contact/paper_form.webp');
 
     // Configure textures
     useEffect(() => {

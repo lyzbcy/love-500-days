@@ -16,7 +16,7 @@ export const initAudio = () => {
 
     if (!bgMusicAudio) {
         // We use the file provided by the user in public/sounds/
-        bgMusicAudio = new Audio('/sounds/cfl_turningpages-belem-breeze-487596.ogg');
+        bgMusicAudio = new Audio('./sounds/cfl_turningpages-belem-breeze-487596.ogg');
         bgMusicAudio.preload = 'auto'; // Force browser to fetch data immediately
         bgMusicAudio.loop = true;
         bgMusicAudio.volume = 0.3; // Default volume for background cozy music

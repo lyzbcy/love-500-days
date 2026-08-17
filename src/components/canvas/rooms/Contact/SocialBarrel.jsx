@@ -9,7 +9,7 @@ import { isTouchDevice } from '../../../../utils/deviceDetect';
 // Reusable Vector3 to avoid allocations in useFrame
 const _tempScale = new THREE.Vector3();
 
-const SocialBarrel = ({ position, rotation = [0, 0, 0], texturePath, label, labelFont = "/fonts/CabinSketch-Bold.ttf", onClick, scale = [2.12, 2.3], paintOnBeforeCompile, paintUniforms }) => {
+const SocialBarrel = ({ position, rotation = [0, 0, 0], texturePath, label, labelFont = "./fonts/CabinSketch-Bold.ttf", onClick, scale = [2.12, 2.3], paintOnBeforeCompile, paintUniforms }) => {
     const meshRef = useRef();
     const materialRef = useRef();
     const paintedRef = useRef();
