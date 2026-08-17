@@ -40,9 +40,16 @@ const ROOM_META = {
     },
 };
 
+// 部署基地址（子路径部署如 /love-500-days/ 时自动带上前缀）
+// 从当前文档路径推导：/love-500-days/ 或根部署时为 /
+const getBaseDir = () => {
+    if (typeof window === 'undefined') return '/';
+    return window.location.pathname.replace(/[^/]*$/, '') || '/';
+};
+
 // Map URL paths back to room IDs for deep linking
 const PATH_TO_ROOM = {
-    '/': null,
+    '': null,
     '/about': 'about',
     '/gallery': 'gallery',
     '/studio': 'studio',
@@ -54,8 +61,8 @@ const PATH_TO_ROOM = {
  * Call this once at app startup to determine if we need to auto-teleport.
  */
 export function getInitialRoomFromUrl() {
-    const path = window.location.pathname.replace(/\/+$/, '') || '/';
-    return PATH_TO_ROOM[path] !== undefined ? PATH_TO_ROOM[path] : null;
+    const rel = window.location.pathname.replace(/\/+$/, '').slice(getBaseDir().replace(/\/+$/, '').length);
+    return PATH_TO_ROOM[rel] !== undefined ? PATH_TO_ROOM[rel] : null;
 }
 
 export function useDocumentMeta() {
@@ -95,11 +102,14 @@ export function useDocumentMeta() {
 
         // Push to browser history (only if not handling a popstate event and room actually changed)
         if (!isHandlingPopState.current && lastPushedRoom.current !== currentRoom) {
+            // 拼接部署前缀：走廊 = 基地址本身（/love-500-days/），房间 = 基地址 + 相对路径
+            const baseDir = getBaseDir().replace(/\/+$/, '');
+            const targetPath = roomKey === 'null' ? `${baseDir}/` : `${baseDir}${meta.path}`;
             // Use replaceState for the very first load, pushState for subsequent navigations
             if (lastPushedRoom.current === undefined) {
-                window.history.replaceState({ room: currentRoom }, '', meta.path);
+                window.history.replaceState({ room: currentRoom }, '', targetPath);
             } else {
-                window.history.pushState({ room: currentRoom }, '', meta.path);
+                window.history.pushState({ room: currentRoom }, '', targetPath);
             }
             lastPushedRoom.current = currentRoom;
         }
