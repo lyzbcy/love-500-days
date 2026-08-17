@@ -157,8 +157,8 @@ export const GALLERY_TEXTURES_VERSIONED = [
 export const GALLERY_TEXTURES = [
     ...GALLERY_TEXTURES_BASE,
     ...GALLERY_TEXTURES_VERSIONED.flatMap(name => [
-        `/textures/gallery/${name}.webp`,
-        name === 'csslogo' ? `/textures/gallery/css3logo_painted.webp` : `/textures/gallery/${name}_painted.webp`
+        `./textures/gallery/${name}.webp`,
+        name === 'csslogo' ? `./textures/gallery/css3logo_painted.webp` : `./textures/gallery/${name}_painted.webp`
     ])
 ];
 
