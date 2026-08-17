@@ -20,6 +20,14 @@ const ROOM_CONFIG = {
     roomDepth: 25
 };
 
+const TITLES = {
+    'THE GALLERY': '旅行之门',
+    'THE STUDIO': '游戏之门',
+    'THE ABOUT': '关于我们',
+    'DEV DIARY': '关于我们',
+    "LET'S CONNECT": '告白之门'
+};
+
 const SUBTITLES = {
     'THE GALLERY': '我们一起去过的地方',
     'THE STUDIO': '我们一起玩过的游戏',
@@ -275,12 +283,13 @@ const RoomInterior = memo(({ label, showRoom, onReady, isExiting }) => {
                                 position={[0, 2, -roomDepth / 2 + 2]}
                                 fontSize={4}
                                 color="#1a1a1a"
+                                font={CJK_FONT_URL}
                                 anchorX="center"
                                 anchorY="middle"
                                 maxWidth={roomWidth * 0.8}
                                 textAlign="center"
                             >
-                                {label}
+                                {TITLES[label] || label}
                             </Text>
 
                             {/* Subtitle */}

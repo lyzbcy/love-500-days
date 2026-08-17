@@ -1,16 +1,14 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useAudio } from './AudioManager';
-import posthog from 'posthog-js';
-
 const AchievementsContext = createContext();
 
 export const ACHIEVEMENTS = {
-    corridor_enter: { id: 'corridor_enter', label: 'Click a door to enter', title: 'Explorer' },
-    corridor_explore: { id: 'corridor_explore', label: 'Scroll to explore the corridor', title: 'Wanderer' },
-    about_fly: { id: 'about_fly', label: 'Scroll to fly through my story', title: 'Sky Walker' },
-    studio_interact: { id: 'studio_interact', label: 'Drag to rotate and browse', title: 'Director' },
-    gallery_inspect: { id: 'gallery_inspect', label: 'Click project to inspect', title: 'Art Critic' },
-    contact_choose: { id: 'contact_choose', label: 'Find a contact method', title: 'Sociable' }
+    corridor_enter: { id: 'corridor_enter', label: '点击一扇门，走进我们的回忆', title: '推门人' },
+    corridor_explore: { id: 'corridor_explore', label: '滚动鼠标，逛逛这条走廊', title: '初来乍到' },
+    about_fly: { id: 'about_fly', label: '一路滚动，飞过我们的故事', title: '追忆者' },
+    studio_interact: { id: 'studio_interact', label: '拖动旋转，翻看我们的游戏', title: '玩家一号' },
+    gallery_inspect: { id: 'gallery_inspect', label: '点击照片，看看背面的回忆', title: '收藏家' },
+    contact_choose: { id: 'contact_choose', label: '找到那封写给你的信', title: '读信人' }
 };
 
 export const AchievementsProvider = ({ children }) => {
@@ -122,15 +120,6 @@ export const AchievementsProvider = ({ children }) => {
                 localStorage.setItem('itom_achievements', JSON.stringify(toSave));
                 return updated;
             });
-
-            // Send event to PostHog
-            const achievementData = ACHIEVEMENTS[id];
-            if (achievementData) {
-                posthog.capture('achievement_unlocked', {
-                    achievement_id: id,
-                    achievement_title: achievementData.title,
-                });
-            }
 
             // Trigger sound effect
             playUnlockChime();

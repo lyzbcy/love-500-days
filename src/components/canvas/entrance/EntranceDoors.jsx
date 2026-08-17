@@ -9,7 +9,7 @@ import { useAchievements } from '../../../context/AchievementsContext';
 import { isTouchDevice } from '../../../utils/deviceDetect';
 
 // Use same font as App.jsx preload (Inter) - works reliably
-const FONT_URL = 'https://fonts.gstatic.com/s/inter/v12/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hjp-Ek-_EeA.woff';
+import { CJK_FONT_URL } from '../../../utils/cjkFont.js';
 
 
 
@@ -105,16 +105,16 @@ const EntranceDoors = ({
 
     // Rubber Duck Debugging Quotes
     const duckQuotes = [
-        "Have you tried console.log()?",
-        "Did you clear the cache?",
-        "It works on my machine! 🤷",
-        "Have you turned it off and on again?",
-        "Maybe it's a CSS issue?",
-        "Check for missing semicolons!",
-        "Did you read the error message?",
-        "Have you tried Stack Overflow?",
-        "Is it plugged in?",
-        "Works in production! 🚀",
+        "嘎！今天也要开心呀～",
+        "嘎！你已经很棒啦！",
+        "嘎！偷偷告诉你：我很喜欢这里。",
+        "嘎！第 500 天快乐！",
+        "嘎！走累了吗？休息一下吧。",
+        "嘎！前面的门后有好东西哦。",
+        "嘎！今天天气不错，适合散步。",
+        "嘎！谢谢你来玩，常来看看呀。",
+        "嘎！我可是这里的吉祥物。",
+        "嘎！祝你天天都有好心情！",
     ];
 
     // Bug Click Handler
@@ -882,7 +882,7 @@ const EntranceDoors = ({
                         color="#1a1a1a"
                         anchorX="center"
                         anchorY="middle"
-                        font={FONT_URL}
+                        font={CJK_FONT_URL}
                         maxWidth={1.4}
                         textAlign="center"
                         visible={isDuckSpeaking} // Toggle visibility instead of mounting/unmounting
@@ -935,12 +935,12 @@ const EntranceDoors = ({
                 color="#1a1a1a"
                 anchorX="center"
                 anchorY="middle"
-                font="./fonts/CabinSketch-Bold.ttf"
+                font={CJK_FONT_URL}
                 outlineWidth={0.015}
                 outlineColor="#ffffff"
                 clipRect={[-1, -0.5, -1 + (clipProgress * 2.5), 0.5]}
             >
-                BUG FIXED!
+                搞定啦！
             </Text>
 
 

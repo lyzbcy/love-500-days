@@ -26,6 +26,8 @@ const tempEuler = new THREE.Euler();
 const tempQuat = new THREE.Quaternion();
 
 
+import { CJK_FONT_URL } from '../../../utils/cjkFont.js';
+
 const CABIN_SKETCH_URL = './fonts/CabinSketch-Regular.ttf';
 
 const PictureContent = ({ imagePath, imagePaintedPath, width, height, isPainted }) => {
@@ -306,7 +308,7 @@ const InspectableFrame = ({ frame, wallX, frameTexture, framePaintedTexture, CAB
                         0.02
                     ]}
                     fontSize={frame.signatureSize || 0.12}
-                    font={CABIN_SKETCH_URL}
+                    font={CJK_FONT_URL}
                     color={frame.signatureColor || "#333333"}
                     anchorX="center"
                     anchorY="middle"
@@ -404,7 +406,7 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
             height: 2.5 / 1.785,
             y: 0.25,
             id: 'frame-3',
-            signature: "Empty canvas!\nWant your art here?\nContact me!",
+            signature: "还空着的画布\n留给我们的\n下一次旅行，",
             signatureX: 0,
             signatureY: 0,
             signatureSize: 0.12,
@@ -417,7 +419,7 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
             height: 2.5 / 1.785,
             y: 0.35,
             id: 'frame-4',
-            signature: "Empty canvas!\nWant your art here?\nContact me!",
+            signature: "还空着的画布\n留给我们的\n下一次旅行，",
             signatureX: 0,
             signatureY: 0,
             signatureSize: 0.12,
