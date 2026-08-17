@@ -5,6 +5,6 @@ import { generateSeoHtml } from './seo-plugin.js';
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: './',
+  base: '/love-500-days/',
   plugins: [react(), viteCompression(), generateSeoHtml()],
 })
