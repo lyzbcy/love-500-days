@@ -53,6 +53,45 @@
       border: 0 !important;
     }
   </style>
+</head>
+
+<body>
+  <!-- SEO Fallback for WebGL SPAs -->
+  <div id="seo-content" class="sr-only-seo">
+    <header>
+      <h1>我们的 500 天</h1>
+      <p>记录我们恋爱 500 天的点滴 —— 游戏之门 · 旅行之门 · 告白之门</p>
+    </header>
+
+    <nav aria-label="主导航">
+      <ul>
+        <li><a href="./">首页（3D 走廊）</a></li>
+        <li><a href="./gallery">旅行之门 · 时光照片墙</a></li>
+        <li><a href="./studio">游戏之门 · 回忆长廊</a></li>
+        <li><a href="./about">关于我们 · 大事记</a></li>
+        <li><a href="./contact">告白之门 · 写给你的信</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <article id="home-corridor">
+        <h2>一条为纪念恋爱 500 天而建的 3D 走廊</h2>
+        <p>
+          这是一个用 React Three Fiber 和 Three.js 从零打造的恋爱纪念网站。
+          走进手绘风格的 3D 走廊，三扇门分别通向我们一起玩过的游戏、一起去过的旅行，
+          以及一封写给彼此的告白信。
+        </p>
+      </article>
+    </main>
+  </div>
+
+  <!-- Noscript strict fallback -->
+  <noscript>
+    请开启 JavaScript，体验我们的 3D 恋爱纪念走廊。
+  </noscript>
+
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
 </body>
 
 </html>
