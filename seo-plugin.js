@@ -53,10 +53,11 @@ function buildSeoHtml() {
   </header>
   <nav aria-label="主导航">
     <ul>
-      <li><a href="/">首页（3D 走廊）</a></li>
-      <li><a href="/gallery">游戏之门 · 回忆长廊</a></li>
-      <li><a href="/studio">旅行之门 · 时光照片墙</a></li>
-      <li><a href="/contact">告白之门 · 写给你的信</a></li>
+      <li><a href="./">首页（3D 走廊）</a></li>
+      <li><a href="./gallery">旅行之门 · 时光照片墙</a></li>
+      <li><a href="./studio">游戏之门 · 回忆长廊</a></li>
+      <li><a href="./about">关于我们 · 大事记</a></li>
+      <li><a href="./contact">告白之门 · 写给你的信</a></li>
     </ul>
   </nav>
   <main>
