@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<script>
+// GitHub Pages SPA 回退：/love-500-days/gallery 等虚拟路径刷新会 404，
+// 这里把它转回首页并带上原路径，由应用恢复对应房间。
+(function () {
+  var base = '/love-500-days/';
+  var path = location.pathname;
+  if (path.indexOf(base) === 0) {
+    var rest = path.slice(base.length).replace(/\/+$/, '');
+    if (rest) {
+      location.replace(base + '?room=' + encodeURIComponent(rest));
+      return;
+    }
+  }
+  location.replace(base);
+})();
+</script>

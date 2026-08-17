@@ -62,7 +62,11 @@ const PATH_TO_ROOM = {
  */
 export function getInitialRoomFromUrl() {
     const rel = window.location.pathname.replace(/\/+$/, '').slice(getBaseDir().replace(/\/+$/, '').length);
-    return PATH_TO_ROOM[rel] !== undefined ? PATH_TO_ROOM[rel] : null;
+    if (PATH_TO_ROOM[rel] !== undefined) return PATH_TO_ROOM[rel];
+    // 404.html SPA 回退：虚拟路径刷新后会带 ?room=gallery 参数回来
+    const roomParam = new URLSearchParams(window.location.search).get('room');
+    if (roomParam && PATH_TO_ROOM['/' + roomParam] !== undefined) return PATH_TO_ROOM['/' + roomParam];
+    return null;
 }
 
 export function useDocumentMeta() {
