@@ -236,22 +236,18 @@ export const STUDIO_TEXTURES = [
 // COMBINED EXPORTS
 // ============================================
 
-// Textures loaded via useTexture (drei) - entrance, corridor, UI, gallery, contact
+// Textures loaded via useTexture (drei)
+// 国内访问优化：开屏只强制加载入口+走廊+UI 必需贴图；
+// 房间贴图（gallery/contact）改为进房时由 Suspense 懒加载。
 export const PRELOAD_ALL = [
     ...ENTRANCE_TEXTURES,
     ...CORRIDOR_TEXTURES,
     ...UI_TEXTURES,
-    ...GALLERY_TEXTURES,
-    ...CONTACT_TEXTURES,
     ...IMAGE_ASSETS,
 ];
 
-
-// Textures loaded via useLoader(TextureLoader) - about, studio
-export const PRELOAD_LOADER = [
-    ...ABOUT_TEXTURES,
-    ...STUDIO_TEXTURES,
-];
+// 房间贴图改为懒加载：about/studio 不再开屏预载
+export const PRELOAD_LOADER = [];
 
 /**
  * Filters the preload list based on whether the device supports hover (desktop) 
