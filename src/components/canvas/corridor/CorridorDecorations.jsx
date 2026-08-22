@@ -413,7 +413,7 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
             signatureColor: '#333333'
         },
         {
-            z: zOffset - 55,         // Między About a Connect (relZ -50 do -60)
+            z: zOffset - 51,         // Między About (-44) a Contact (-57)
             side: 'left',
             width: 2.5,
             height: 2.5 / 1.785,
@@ -633,9 +633,9 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
 
 
             {/* === DRZEWKO W DONICZCE (POTTED TREE) === */}
-            {/* Kolo drzwi Contact (Right -62). Ustawiamy na -58, ODWROTNIE (Left). */}
+            {/* Między Contact (-57) a Chat (-70). Ustawiamy na -64, ODWROTNIE (Left). */}
             <mesh
-                position={[-wallX + 0.8, floorY + 1.5, zOffset - 58]} // Left side
+                position={[-wallX + 0.8, floorY + 1.5, zOffset - 64]} // Left side
                 rotation={[0, Math.PI / 4, 0]} // Obrócone w stronę korytarza (z lewej)
             >
                 <planeGeometry args={[1.8, 1.8 / 0.602]} />

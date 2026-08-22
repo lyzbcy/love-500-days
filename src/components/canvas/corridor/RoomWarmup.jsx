@@ -6,6 +6,7 @@ import GalleryRoom from '../rooms/Gallery/GalleryRoom';
 import StudioRoom from '../rooms/Studio/StudioRoom';
 import AboutRoom from '../rooms/About/AboutRoom';
 import ContactRoom from '../rooms/Contact/ContactRoom';
+import ChatRoom from '../rooms/Chat/ChatRoom';
 
 /**
  * RoomWarmup Component
@@ -100,6 +101,11 @@ const RoomWarmup = ({ onWarmupComplete, isLowTier }) => {
             <Suspense fallback={null}>
                 <group position={[20, 0, -50]}>
                     <ContactRoom showRoom={true} onReady={noop} isExiting={false} isWarmup={true} />
+                </group>
+            </Suspense>
+            <Suspense fallback={null}>
+                <group position={[0, 0, -100]}>
+                    <ChatRoom showRoom={true} onReady={noop} isExiting={false} isWarmup={true} />
                 </group>
             </Suspense>
         </group>

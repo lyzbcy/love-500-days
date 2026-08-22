@@ -1,5 +1,6 @@
 import { useScene } from '../../context/SceneContext';
 import { travels, games, milestones } from '../../content';
+import { chatOverview } from '../../chatStats.js';
 import '../../styles/ScreenReaderOverlay.scss';
 
 /**
@@ -52,6 +53,11 @@ const ScreenReaderOverlay = () => {
                                     游戏之门 —— 我们一起玩过的游戏
                                 </button>
                             </li>
+                            <li>
+                                <button onClick={() => teleportTo('chat')} type="button">
+                                    聊天之门 —— 我们的聊天数据分析报告
+                                </button>
+                            </li>
                         </ul>
                     </>
                 )}
@@ -62,7 +68,8 @@ const ScreenReaderOverlay = () => {
                             你在{currentRoom === 'about' ? '「关于我们」' :
                                 currentRoom === 'gallery' ? '「旅行之门」' :
                                     currentRoom === 'contact' ? '「告白之门」' :
-                                        currentRoom === 'studio' ? '「游戏之门」' : currentRoom}房间里。
+                                        currentRoom === 'studio' ? '「游戏之门」' :
+                                            currentRoom === 'chat' ? '「聊天之门」' : currentRoom}房间里。
                         </p>
                         <button onClick={requestExit} type="button">
                             回到 3D 走廊
@@ -127,6 +134,18 @@ const ScreenReaderOverlay = () => {
                             </div>
                         )}
 
+                        {currentRoom === 'chat' && (
+                            <div aria-label="聊天之门房间内容">
+                                <h3>我们的聊天报告</h3>
+                                <p>
+                                    从 {chatOverview.first_date} 到 {chatOverview.last_date}，
+                                    我们一共发送了 {chatOverview.total} 条消息：捞鱼 {chatOverview.me} 条，
+                                    星星布丁 {chatOverview.her} 条，活跃天数 {chatOverview.active_days} 天。
+                                    进入房间后点击中央的圆按钮，可以查看完整的统计图表。
+                                </p>
+                            </div>
+                        )}
+
                         {/* Quick navigation to other rooms */}
                         <h3>快速切换</h3>
                         <ul>
@@ -141,6 +160,9 @@ const ScreenReaderOverlay = () => {
                             )}
                             {currentRoom !== 'studio' && (
                                 <li><button onClick={() => teleportTo('studio')} type="button">去「游戏之门」</button></li>
+                            )}
+                            {currentRoom !== 'chat' && (
+                                <li><button onClick={() => teleportTo('chat')} type="button">去「聊天之门」</button></li>
                             )}
                         </ul>
                     </>

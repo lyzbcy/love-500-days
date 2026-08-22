@@ -8,7 +8,8 @@ export const ACHIEVEMENTS = {
     about_fly: { id: 'about_fly', label: '一路滚动，飞过我们的故事', title: '追忆者' },
     studio_interact: { id: 'studio_interact', label: '拖动旋转，翻看我们的游戏', title: '玩家一号' },
     gallery_inspect: { id: 'gallery_inspect', label: '点击照片，看看背面的回忆', title: '收藏家' },
-    contact_choose: { id: 'contact_choose', label: '找到那封写给你的信', title: '读信人' }
+    contact_choose: { id: 'contact_choose', label: '找到那封写给你的信', title: '读信人' },
+    chat_reader: { id: 'chat_reader', label: '打开我们的聊天报告，看看数据里的浪漫', title: '数据侦探' }
 };
 
 export const AchievementsProvider = ({ children }) => {

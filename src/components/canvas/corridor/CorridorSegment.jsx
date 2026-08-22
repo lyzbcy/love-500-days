@@ -56,7 +56,7 @@ const CorridorSegment = ({
             {
                 id: `studio-${segmentIndex}`,
                 roomId: 'studio',
-                relativeZ: -32,
+                relativeZ: -31,
                 side: 'right',
                 label: 'THE STUDIO',
                 icon: '▶',
@@ -65,7 +65,7 @@ const CorridorSegment = ({
             {
                 id: `about-${segmentIndex}`,
                 roomId: 'about',
-                relativeZ: -48,
+                relativeZ: -44,
                 side: 'left',
                 label: 'THE ABOUT',
                 icon: '★',
@@ -75,11 +75,20 @@ const CorridorSegment = ({
             {
                 id: `connect-${segmentIndex}`,
                 roomId: 'contact',
-                relativeZ: -62,
+                relativeZ: -57,
                 side: 'right',
                 label: "LET'S CONNECT",
                 icon: '✉',
                 color: '#f5e6e6'
+            },
+            {
+                id: `chat-${segmentIndex}`,
+                roomId: 'chat',
+                relativeZ: -70,
+                side: 'left',
+                label: 'THE CHAT',
+                icon: '💬',
+                color: '#e6ecf5'
             },
         ];
 

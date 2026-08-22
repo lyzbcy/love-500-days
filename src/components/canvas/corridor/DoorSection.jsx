@@ -47,6 +47,7 @@ const DOOR_TEXTURES = {
     'THE STUDIO': './textures/corridor/doors/drzwisocial.webp',
     'THE ABOUT': './textures/corridor/doors/drzwiabout.webp',
     "LET'S CONNECT": './textures/corridor/doors/drzwikontakt.webp',
+    'THE CHAT': './textures/corridor/doors/drzwiprojekty.webp',
 };
 
 // Painted (colored) variants for brush-stroke reveal on hover
@@ -55,6 +56,7 @@ const DOOR_PAINTED_TEXTURES = {
     'THE STUDIO': './textures/corridor/doors/drzwisocial_painted.webp',
     'THE ABOUT': './textures/corridor/doors/drzwiabout_painted.webp',
     "LET'S CONNECT": './textures/corridor/doors/drzwikontakt_painted.webp',
+    'THE CHAT': './textures/corridor/doors/drzwiprojekty_painted.webp',
 };
 
 
@@ -129,6 +131,7 @@ const DoorSection = ({
         if (label === 'THE STUDIO') return 'studio';
         if (label === 'THE ABOUT') return 'about';
         if (label === "LET'S CONNECT") return 'contact';
+        if (label === 'THE CHAT') return 'chat';
         return null;
     }, [label, roomId]);
 
@@ -1117,6 +1120,18 @@ const DoorSection = ({
                                 position={[0, 0, 0.01]}
                             >
                                 {doorLabels.confession}
+                            </Text>
+                        )}
+                        {label === 'THE CHAT' && (
+                            <Text
+                                font={CJK_FONT_URL}
+                                fontSize={0.24}
+                                color="#111111"
+                                anchorX="center"
+                                anchorY="middle"
+                                position={[0, 0, 0.01]}
+                            >
+                                {doorLabels.chat}
                             </Text>
                         )}
                     </group>

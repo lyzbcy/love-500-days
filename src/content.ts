@@ -39,6 +39,7 @@ export const doorLabels = {
   game: "游戏之门",
   travel: "旅行之门",
   confession: "告白之门",
+  chat: "聊天之门",
   about: "关于我们",
 };
 

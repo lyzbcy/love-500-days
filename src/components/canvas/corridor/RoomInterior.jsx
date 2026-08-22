@@ -9,6 +9,7 @@ import GalleryRoom from '../rooms/Gallery/GalleryRoom';
 import StudioRoom from '../rooms/Studio/StudioRoom';
 import AboutRoom from '../rooms/About/AboutRoom';
 import ContactRoom from '../rooms/Contact/ContactRoom';
+import ChatRoom from '../rooms/Chat/ChatRoom';
 
 // Room configurations
 const ROOM_CONFIG = {
@@ -25,7 +26,8 @@ const TITLES = {
     'THE STUDIO': '游戏之门',
     'THE ABOUT': '关于我们',
     'DEV DIARY': '关于我们',
-    "LET'S CONNECT": '告白之门'
+    "LET'S CONNECT": '告白之门',
+    'THE CHAT': '聊天之门'
 };
 
 const SUBTITLES = {
@@ -33,7 +35,8 @@ const SUBTITLES = {
     'THE STUDIO': '我们一起玩过的游戏',
     'THE ABOUT': '我们的故事',
     'DEV DIARY': '我们的故事',
-    "LET'S CONNECT": '写给你的信'
+    "LET'S CONNECT": '写给你的信',
+    'THE CHAT': '我们的聊天数据分析'
 };
 
 // Naturalny kafelek listwy: 1582x94px przy wysokości 0.15 → ~2.524 units szerokości
@@ -134,7 +137,7 @@ const RoomInterior = memo(({ label, showRoom, onReady, isExiting }) => {
 
     // Trigger onReady for generic rooms (which don't have their own component to do it)
     useEffect(() => {
-        if (showRoom && !['THE GALLERY', 'THE STUDIO', 'THE ABOUT', "LET'S CONNECT"].includes(label)) {
+        if (showRoom && !['THE GALLERY', 'THE STUDIO', 'THE ABOUT', "LET'S CONNECT", 'THE CHAT'].includes(label)) {
             onReady?.();
         }
     }, [showRoom, label, onReady]);
@@ -228,6 +231,13 @@ const RoomInterior = memo(({ label, showRoom, onReady, isExiting }) => {
                         <group position={[0, -0.5, -corridorDepth]}>
                             <Suspense fallback={null}>
                                 <ContactRoom showRoom={showRoom} onReady={onReady} isExiting={isExiting} />
+                            </Suspense>
+                        </group>
+                    ) : label === 'THE CHAT' ? (
+                        // === NEW CHAT ROOM ===
+                        <group position={[0, -0.5, -corridorDepth]}>
+                            <Suspense fallback={null}>
+                                <ChatRoom showRoom={showRoom} onReady={onReady} isExiting={isExiting} />
                             </Suspense>
                         </group>
                     ) : (

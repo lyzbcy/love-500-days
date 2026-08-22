@@ -286,7 +286,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         readingTimerRef.current = setTimeout(() => {
             readingTimerRef.current = null;
             setCurrentPhase(PHASE.WRITING);
-            unlockAchievement('contact_submit');
+            unlockAchievement('contact_choose');
         }, 1500);
     };
 
@@ -300,7 +300,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             if (frameCount.current >= FRAMES_TO_WAIT) {
                 hasSignaledReady.current = true;
                 onReady?.();
-                if (!isWarmup) setTimeout(() => showTutorial('contact_submit'), 2000);
+                if (!isWarmup) setTimeout(() => showTutorial('contact_choose'), 2000);
             }
         }
 

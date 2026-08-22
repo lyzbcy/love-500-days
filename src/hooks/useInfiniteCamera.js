@@ -10,9 +10,10 @@ import { useAchievements } from '../context/AchievementsContext';
 // Door positions for auto-glance
 const DOOR_POSITIONS = [
     { z: -18, side: 'left' },
-    { z: -32, side: 'right' },
-    { z: -48, side: 'left' },
-    { z: -62, side: 'right' },
+    { z: -31, side: 'right' },
+    { z: -44, side: 'left' },
+    { z: -57, side: 'right' },
+    { z: -70, side: 'left' },
 ];
 
 /**

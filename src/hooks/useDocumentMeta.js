@@ -38,6 +38,11 @@ const ROOM_META = {
         title: '告白之门 · 写给你的信 — 我们的 500 天',
         description: '在第 500 天，想对你说的话都在这里。',
     },
+    chat: {
+        path: '/chat',
+        title: '聊天之门 · 我们的聊天报告 — 我们的 500 天',
+        description: '92,868 条微信消息的浪漫统计：谁说得多、几点还在聊、最爱发的表情。',
+    },
 };
 
 // 部署基地址（子路径部署如 /love-500-days/ 时自动带上前缀）
@@ -54,6 +59,7 @@ const PATH_TO_ROOM = {
     '/gallery': 'gallery',
     '/studio': 'studio',
     '/contact': 'contact',
+    '/chat': 'chat',
 };
 
 /**

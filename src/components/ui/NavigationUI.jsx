@@ -15,6 +15,7 @@ const ROOMS = [
     { id: 'gallery', label: '旅行之门', x: 43, y: 72 },  // City buildings (bottom left)
     { id: 'contact', label: '告白之门', x: 57, y: 25 },  // Pier/dock (top right)
     { id: 'studio', label: '游戏之门', x: 57, y: 55 },    // Monitors stack (right side)
+    { id: 'chat', label: '聊天之门', x: 78, y: 88 },      // Bottom right corner
 ];
 
 // Pin starting position - the dashed circle at the bottom of the tower
@@ -380,12 +381,23 @@ const NavigationUI = () => {
                                 onClick={() => handleRoomClick('studio')}
                                 aria-label="前往「游戏之门」"
                             />
+                            <button
+                                type="button"
+                                className="map-hover-zone zone-chat"
+                                onMouseEnter={() => setHoveredRoom('chat')}
+                                onMouseLeave={() => setHoveredRoom(null)}
+                                onFocus={() => setHoveredRoom('chat')}
+                                onBlur={() => setHoveredRoom(null)}
+                                onClick={() => handleRoomClick('chat')}
+                                aria-label="前往「聊天之门」"
+                            />
 
                             {/* Permanent Map Text Labels */}
                             <div className="map-room-label about">关于我们</div>
                             <div className="map-room-label gallery">旅行之门</div>
                             <div className="map-room-label contact">告白之门</div>
                             <div className="map-room-label studio">游戏之门</div>
+                            <div className="map-room-label chat">聊天之门</div>
 
                             {/* Pin slot markers - 4 locations */}
                             {ROOMS.map((room) => (

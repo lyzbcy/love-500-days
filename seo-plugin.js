@@ -58,6 +58,7 @@ function buildSeoHtml() {
       <li><a href="./studio">游戏之门 · 回忆长廊</a></li>
       <li><a href="./about">关于我们 · 大事记</a></li>
       <li><a href="./contact">告白之门 · 写给你的信</a></li>
+      <li><a href="./chat">聊天之门 · 我们的聊天报告</a></li>
     </ul>
   </nav>
   <main>
