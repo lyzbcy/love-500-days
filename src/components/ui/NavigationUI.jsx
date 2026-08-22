@@ -15,7 +15,7 @@ const ROOMS = [
     { id: 'gallery', label: '旅行之门', x: 43, y: 72 },  // City buildings (bottom left)
     { id: 'contact', label: '告白之门', x: 57, y: 25 },  // Pier/dock (top right)
     { id: 'studio', label: '游戏之门', x: 57, y: 55 },    // Monitors stack (right side)
-    { id: 'chat', label: '聊天之门', x: 78, y: 88 },      // Bottom right corner
+    { id: 'chat', label: '聊天之门', x: 79, y: 89 },      // Chat bubbles (bottom right)
 ];
 
 // Pin starting position - the dashed circle at the bottom of the tower
@@ -52,18 +52,17 @@ const NavigationUI = () => {
         return () => window.removeEventListener('inspectChange', handleInspectChange);
     }, []);
 
-    const paintedMapsRefs = {
-        about: useRef(),
-        gallery: useRef(),
-        contact: useRef(),
-        studio: useRef()
-    };
+    const aboutPaintedMapRef = useRef();
+    const galleryPaintedMapRef = useRef();
+    const contactPaintedMapRef = useRef();
+    const studioPaintedMapRef = useRef();
+    const chatPaintedMapRef = useRef();
 
     useEffect(() => {
         // About (zone: left 10%, top 20%, width 30%, height 35%)
         // -> X: 10% to 40%, Y: 20% to 55%
-        if (paintedMapsRefs.about.current) {
-            gsap.to(paintedMapsRefs.about.current, {
+        if (aboutPaintedMapRef.current) {
+            gsap.to(aboutPaintedMapRef.current, {
                 clipPath: (hoveredRoom === 'about' || currentRoom === 'about')
                     ? 'polygon(10% 20%, 40% 20%, 40% 55%, 10% 55%)'
                     : 'polygon(10% 20%, 10% 20%, 10% 55%, 10% 55%)',
@@ -74,8 +73,8 @@ const NavigationUI = () => {
 
         // Gallery (zone: left 10%, bottom 8%, width 30%, height 35%)
         // -> X: 10% to 40%, Y: 57% to 92% (since bottom=8% means top is 100-8-35=57%)
-        if (paintedMapsRefs.gallery.current) {
-            gsap.to(paintedMapsRefs.gallery.current, {
+        if (galleryPaintedMapRef.current) {
+            gsap.to(galleryPaintedMapRef.current, {
                 clipPath: (hoveredRoom === 'gallery' || currentRoom === 'gallery')
                     ? 'polygon(10% 57%, 40% 57%, 40% 92%, 10% 92%)'
                     : 'polygon(10% 57%, 10% 57%, 10% 92%, 10% 92%)',
@@ -86,8 +85,8 @@ const NavigationUI = () => {
 
         // Contact (zone: right 5%, top 10%, width 35%, height 25%)
         // -> X: 60% to 95% (since right=5% means left is 100-5-35=60%), Y: 10% to 35%
-        if (paintedMapsRefs.contact.current) {
-            gsap.to(paintedMapsRefs.contact.current, {
+        if (contactPaintedMapRef.current) {
+            gsap.to(contactPaintedMapRef.current, {
                 clipPath: (hoveredRoom === 'contact' || currentRoom === 'contact')
                     ? 'polygon(60% 10%, 95% 10%, 95% 35%, 60% 35%)'
                     : 'polygon(95% 10%, 95% 10%, 95% 35%, 95% 35%)',
@@ -98,11 +97,22 @@ const NavigationUI = () => {
 
         // Studio (zone: right 15%, bottom 19%, width 25%, height 40%)
         // -> X: 60% to 85% (since right=15% means left is 100-15-25=60%), Y: 41% to 81% (since bottom=19% means top is 100-19-40=41%)
-        if (paintedMapsRefs.studio.current) {
-            gsap.to(paintedMapsRefs.studio.current, {
+        if (studioPaintedMapRef.current) {
+            gsap.to(studioPaintedMapRef.current, {
                 clipPath: (hoveredRoom === 'studio' || currentRoom === 'studio')
                     ? 'polygon(60% 41%, 85% 41%, 85% 81%, 60% 81%)'
                     : 'polygon(85% 41%, 85% 41%, 85% 81%, 85% 81%)',
+                duration: 0.5,
+                ease: "power2.out"
+            });
+        }
+
+        // Chat (zone: lower-right blank area, separate from the game monitors)
+        if (chatPaintedMapRef.current) {
+            gsap.to(chatPaintedMapRef.current, {
+                clipPath: (hoveredRoom === 'chat' || currentRoom === 'chat')
+                    ? 'polygon(70% 70%, 98% 70%, 98% 98%, 70% 98%)'
+                    : 'polygon(98% 70%, 98% 70%, 98% 98%, 98% 98%)',
                 duration: 0.5,
                 ease: "power2.out"
             });
@@ -335,12 +345,13 @@ const NavigationUI = () => {
                             <img src="./images/map.webp" alt="纪念站地图" className="map-image" />
 
                             {/* Painted Map Overlays */}
-                            <img ref={paintedMapsRefs.about} src="./images/map_about_painted.webp" alt="" className="painted-map-layer" style={{ clipPath: 'polygon(10% 20%, 10% 20%, 10% 55%, 10% 55%)' }} />
-                            <img ref={paintedMapsRefs.gallery} src="./images/map_gallery_painted.webp" alt="" className="painted-map-layer" style={{ clipPath: 'polygon(10% 57%, 10% 57%, 10% 92%, 10% 92%)' }} />
-                            <img ref={paintedMapsRefs.contact} src="./images/map_contact_painted.webp" alt="" className="painted-map-layer" style={{ clipPath: 'polygon(95% 10%, 95% 10%, 95% 35%, 95% 35%)' }} />
-                            <img ref={paintedMapsRefs.studio} src="./images/map_studio_painted.webp" alt="" className="painted-map-layer" style={{ clipPath: 'polygon(85% 41%, 85% 41%, 85% 81%, 85% 81%)' }} />
+                            <img ref={aboutPaintedMapRef} src="./images/map_about_painted.webp" alt="" className="painted-map-layer" style={{ clipPath: 'polygon(10% 20%, 10% 20%, 10% 55%, 10% 55%)' }} />
+                            <img ref={galleryPaintedMapRef} src="./images/map_gallery_painted.webp" alt="" className="painted-map-layer" style={{ clipPath: 'polygon(10% 57%, 10% 57%, 10% 92%, 10% 92%)' }} />
+                            <img ref={contactPaintedMapRef} src="./images/map_contact_painted.webp" alt="" className="painted-map-layer" style={{ clipPath: 'polygon(95% 10%, 95% 10%, 95% 35%, 95% 35%)' }} />
+                            <img ref={studioPaintedMapRef} src="./images/map_studio_painted.webp" alt="" className="painted-map-layer" style={{ clipPath: 'polygon(85% 41%, 85% 41%, 85% 81%, 85% 81%)' }} />
+                            <img ref={chatPaintedMapRef} src="./images/map_chat_painted.webp" alt="" className="painted-map-layer" style={{ clipPath: 'polygon(98% 70%, 98% 70%, 98% 98%, 98% 98%)' }} />
 
-                            {/* Hover Zones — 4 quadrants covering the map */}
+                            {/* Hover Zones — one aligned zone for every room landmark */}
                             <button
                                 type="button"
                                 className="map-hover-zone zone-about"
@@ -399,7 +410,7 @@ const NavigationUI = () => {
                             <div className="map-room-label studio">游戏之门</div>
                             <div className="map-room-label chat">聊天之门</div>
 
-                            {/* Pin slot markers - 4 locations */}
+                            {/* Pin slot markers - one for each of the five rooms */}
                             {ROOMS.map((room) => (
                                 <button
                                     key={room.id}

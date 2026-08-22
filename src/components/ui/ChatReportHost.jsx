@@ -1,33 +1,30 @@
-import { useState, useEffect } from 'react';
+import { useSyncExternalStore } from 'react';
 import ChatReport from '../canvas/rooms/Chat/ChatReport';
+import {
+    closeChatReport,
+    getChatReportServerSnapshot,
+    getChatReportSnapshot,
+    subscribeChatReport,
+} from '../../utils/chatReportStore.js';
 
 /**
  * ChatReportHost — 聊天报告的 DOM 宿主
- * 必须渲染在 Canvas 之外（App 层）。3D 房间通过 'open-chat-report' 事件请求打开，
- * 关闭时广播 'close-chat-report' 让 3D 房间恢复交互。
+ * 必须渲染在 Canvas 之外（App 层）。3D 房间和宿主订阅同一个轻量状态源，
+ * 因此打开报告的同一时刻就会锁定 Canvas 交互，不会发生滚动穿透。
  */
 const ChatReportHost = () => {
-    const [open, setOpen] = useState(false);
+    const report = useSyncExternalStore(
+        subscribeChatReport,
+        getChatReportSnapshot,
+        getChatReportServerSnapshot,
+    );
 
-    useEffect(() => {
-        const onOpen = () => setOpen(true);
-        const onCloseQuiet = () => setOpen(false);
-        window.addEventListener('open-chat-report', onOpen);
-        window.addEventListener('close-chat-report-quiet', onCloseQuiet);
-        return () => {
-            window.removeEventListener('open-chat-report', onOpen);
-            window.removeEventListener('close-chat-report-quiet', onCloseQuiet);
-        };
-    }, []);
-
-    if (!open) return null;
+    if (!report.open) return null;
 
     return (
         <ChatReport
-            onClose={() => {
-                setOpen(false);
-                window.dispatchEvent(new CustomEvent('close-chat-report'));
-            }}
+            selectedMonth={report.month}
+            onClose={() => closeChatReport()}
         />
     );
 };

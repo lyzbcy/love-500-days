@@ -11,6 +11,7 @@ import { useAudio } from '../../../context/AudioManager';
 import { isTouchDevice } from '../../../utils/deviceDetect';
 import { doorLabels } from '../../../content';
 import { CJK_FONT_URL } from '../../../utils/cjkFont.js';
+import { isChatReportOpen } from '../../../utils/chatReportStore.js';
 
 // Constants from CorridorSegment
 const WALL_X_OUTER = 3.5;
@@ -47,7 +48,7 @@ const DOOR_TEXTURES = {
     'THE STUDIO': './textures/corridor/doors/drzwisocial.webp',
     'THE ABOUT': './textures/corridor/doors/drzwiabout.webp',
     "LET'S CONNECT": './textures/corridor/doors/drzwikontakt.webp',
-    'THE CHAT': './textures/corridor/doors/drzwiprojekty.webp',
+    'THE CHAT': './textures/corridor/doors/drzwichat.webp',
 };
 
 // Painted (colored) variants for brush-stroke reveal on hover
@@ -56,7 +57,7 @@ const DOOR_PAINTED_TEXTURES = {
     'THE STUDIO': './textures/corridor/doors/drzwisocial_painted.webp',
     'THE ABOUT': './textures/corridor/doors/drzwiabout_painted.webp',
     "LET'S CONNECT": './textures/corridor/doors/drzwikontakt_painted.webp',
-    'THE CHAT': './textures/corridor/doors/drzwiprojekty_painted.webp',
+    'THE CHAT': './textures/corridor/doors/drzwichat_painted.webp',
 };
 
 
@@ -738,7 +739,7 @@ const DoorSection = ({
     // ESC key listener for exiting room
     useEffect(() => {
         const handleKeyDown = (e) => {
-            if (e.key === 'Escape' && isInsideRoom && !isAnimating) {
+            if (e.key === 'Escape' && isInsideRoom && !isAnimating && !isChatReportOpen()) {
                 exitRoom();
             }
         };
@@ -749,6 +750,10 @@ const DoorSection = ({
 
     // Listen for exit request from UI back button
     useEffect(() => {
+        if (exitRequested && isChatReportOpen()) {
+            clearExitRequest();
+            return;
+        }
         if (exitRequested && isInsideRoom && !isAnimating) {
             // Note: We deliberately do NOT call clearExitRequest() here.
             // Calling it triggers an immediate global React Context update exactly
@@ -757,7 +762,7 @@ const DoorSection = ({
             // animation by contextExitRoom().
             exitRoom(); // Trigger the exit animation
         }
-    }, [exitRequested, isInsideRoom, isAnimating, exitRoom]);
+    }, [exitRequested, isInsideRoom, isAnimating, exitRoom, clearExitRequest]);
 
     const closeDoor = useCallback((onDoorClosed) => {
         if (!doorRef.current || !isOpen) return;

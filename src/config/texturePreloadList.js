@@ -57,10 +57,12 @@ export const CORRIDOR_TEXTURES = [
     './textures/corridor/doors/drzwisocial.webp',
     './textures/corridor/doors/drzwiabout.webp',
     './textures/corridor/doors/drzwikontakt.webp',
+    './textures/corridor/doors/drzwichat.webp',
     './textures/corridor/doors/drzwiprojekty_painted.webp',
     './textures/corridor/doors/drzwisocial_painted.webp',
     './textures/corridor/doors/drzwiabout_painted.webp',
     './textures/corridor/doors/drzwikontakt_painted.webp',
+    './textures/corridor/doors/drzwichat_painted.webp',
     // Signs
     './textures/corridor/pustatabliczka.webp',
     // Decorations
@@ -99,6 +101,7 @@ export const IMAGE_ASSETS = [
     './images/map_contact_painted.webp',
     './images/map_gallery_painted.webp',
     './images/map_studio_painted.webp',
+    './images/map_chat_painted.webp',
     './images/pin.webp',
     './images/pin-slot.webp',
 ];

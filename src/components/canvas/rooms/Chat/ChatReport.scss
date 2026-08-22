@@ -2,7 +2,7 @@
 .chat-report-overlay {
     position: fixed;
     inset: 0;
-    z-index: 1000;
+    z-index: 2000;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -10,6 +10,7 @@
     backdrop-filter: blur(4px);
     animation: chatReportFadeIn 0.35s ease;
     font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+    overscroll-behavior: contain;
 }
 
 @keyframes chatReportFadeIn {
@@ -54,6 +55,11 @@
         transform: rotate(90deg);
         background: #f0cdd8;
     }
+
+    &:focus-visible {
+        outline: 3px solid #7fae8f;
+        outline-offset: 3px;
+    }
 }
 
 .chat-report-header {
@@ -73,9 +79,25 @@
     font-size: 14px;
 }
 
+.chat-report-selection {
+    display: inline-block;
+    margin: 10px 0 0;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #f3dce4;
+    color: #694154;
+    font-size: 12px;
+}
+
 .chat-report-scroll {
     overflow-y: auto;
     padding: 6px 32px 32px;
+    overscroll-behavior: contain;
+
+    &:focus-visible {
+        outline: 2px solid #7fae8f;
+        outline-offset: -4px;
+    }
 
     &::-webkit-scrollbar { width: 8px; }
     &::-webkit-scrollbar-thumb {
@@ -85,7 +107,7 @@
     &::-webkit-scrollbar-track { background: transparent; }
 }
 
-section {
+.chat-report-scroll > section {
     margin-top: 26px;
 
     h3 {
@@ -94,6 +116,47 @@ section {
         margin: 0 0 12px;
         border-left: 4px solid #e7bfcd;
         padding-left: 10px;
+    }
+}
+
+.relationship-window {
+    padding: 16px;
+    border: 1.5px solid #2b2b2b;
+    border-radius: 14px 10px 16px 12px;
+    background: rgba(255, 255, 255, 0.62);
+
+    p {
+        margin: 12px 0 0;
+        color: #766d5f;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+}
+
+.relationship-window-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+
+    div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 10px 6px;
+        border-radius: 10px;
+        background: #f7eee8;
+    }
+
+    strong {
+        color: #5c2b3f;
+        font-size: 22px;
+    }
+
+    span {
+        margin-top: 3px;
+        color: #817769;
+        font-size: 11px;
+        text-align: center;
     }
 }
 
@@ -180,6 +243,98 @@ section {
     margin: 0 0 8px;
     font-size: 13px;
     color: #666;
+}
+
+.monthly-data-wrap {
+    margin-top: 12px;
+    overflow-x: auto;
+    border: 1px solid #dfd4c2;
+    border-radius: 10px;
+}
+
+.monthly-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: rgba(255, 255, 255, 0.55);
+    font-size: 12px;
+
+    caption {
+        padding: 9px 10px;
+        color: #5c2b3f;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    th,
+    td {
+        padding: 7px 9px;
+        border-top: 1px solid #ebe2d4;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    th:first-child {
+        text-align: left;
+    }
+
+    thead th {
+        color: #766d5f;
+        font-weight: 600;
+    }
+
+    tbody th {
+        color: #4d473d;
+        font-weight: 500;
+    }
+
+    tr.is-selected {
+        background: #f3dce4;
+        box-shadow: inset 4px 0 0 #d98aa6;
+    }
+}
+
+.hourly-data-wrap {
+    display: none;
+    margin-top: 12px;
+    overflow-x: auto;
+    border: 1px solid #dfd4c2;
+    border-radius: 10px;
+}
+
+.hourly-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: rgba(255, 255, 255, 0.55);
+    font-size: 12px;
+
+    caption {
+        padding: 9px 10px;
+        color: #5c2b3f;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    th,
+    td {
+        padding: 7px 9px;
+        border-top: 1px solid #ebe2d4;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    th:first-child {
+        text-align: left;
+    }
+
+    thead th {
+        color: #766d5f;
+        font-weight: 600;
+    }
+
+    tbody th {
+        color: #4d473d;
+        font-weight: 500;
+    }
 }
 
 .chart-note {
@@ -275,4 +430,71 @@ section {
     font-size: 12px;
     color: #a39a86;
     line-height: 1.8;
+}
+
+@media (max-width: 640px) {
+    .chat-report-overlay {
+        align-items: stretch;
+        padding: 10px;
+    }
+
+    .chat-report-panel {
+        width: 100%;
+        max-height: calc(100dvh - 20px);
+        border-radius: 14px 18px 12px 16px;
+    }
+
+    .chat-report-header {
+        padding: 22px 54px 10px 18px;
+
+        h2 { font-size: 21px; }
+    }
+
+    .chat-report-scroll { padding: 2px 18px 24px; }
+
+    .stat-hero .stat-big { font-size: 42px; }
+
+    .relationship-window-grid { grid-template-columns: 1fr; }
+
+    .monthly-chart-svg {
+        display: none;
+    }
+
+    .hourly-chart-svg {
+        display: none;
+    }
+
+    .hourly-data-wrap {
+        display: block;
+    }
+
+    .monthly-data-table {
+        font-size: 11px;
+
+        th,
+        td { padding: 7px 6px; }
+    }
+
+    .hourly-data-table {
+        font-size: 11px;
+
+        th,
+        td { padding: 7px 6px; }
+    }
+
+    .cmp-row { grid-template-columns: 68px 1fr 68px; }
+
+    .fact-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chat-report-overlay,
+    .chat-report-panel {
+        animation: none;
+    }
+
+    .chat-report-close,
+    .cmp-bar {
+        transition: none;
+    }
 }

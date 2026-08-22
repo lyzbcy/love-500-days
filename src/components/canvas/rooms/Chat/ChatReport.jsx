@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-    chatOverview, chatByMonth, chatByDay, chatByHour, chatTopDays,
+    chatOverview, chatByDay, chatByHour, chatTopDays,
     chatEmoji, chatFacts
 } from '../../../../chatStats.js';
+import { buildRelationshipInsights } from '../../../../utils/chatInsights.js';
 import './ChatReport.scss';
 
 const fmt = (n) => n.toLocaleString('zh-CN');
 const ME_COLOR = '#7fae8f';   // 捞鱼
 const HER_COLOR = '#d98aa6';  // 星星布丁
+const relationshipInsights = buildRelationshipInsights(chatByDay);
 
 /* ---------- 对比条形图（谁发得多） ---------- */
 const CompareBar = ({ me, her, label }) => {
@@ -26,29 +28,35 @@ const CompareBar = ({ me, her, label }) => {
 };
 
 /* ---------- 月度对比柱状图（SVG） ---------- */
-const MonthlyChart = () => {
-    const months = useMemo(() => Object.entries(chatByMonth), []);
-    const max = Math.max(...months.map(([, v]) => v[0] + v[1]), 1);
+const MonthlyChart = ({ months, selectedMonth }) => {
+    const max = Math.max(...months.map((month) => month.total), 1);
     const W = 760, H = 220, PL = 8, PB = 34, PT = 16;
     const bw = (W - PL * 2) / months.length;
     // 悬停提示
     const [hover, setHover] = useState(null);
     return (
-        <svg viewBox={`0 0 ${W} ${H}`} className="chart-svg" role="img" aria-label="每月消息量对比图">
-            {months.map(([k, [me, her]], i) => {
+        <svg viewBox={`0 0 ${W} ${H}`} className="chart-svg monthly-chart-svg" role="img" aria-label="每月消息量对比图">
+            <desc>{months.map((month) => `${month.label}：捞鱼 ${month.me} 条，星星布丁 ${month.her} 条`).join('；')}</desc>
+            {months.map(({ key, me, her }, i) => {
                 const x = PL + i * bw;
                 const hMe = (me / max) * (H - PT - PB);
                 const hHer = (her / max) * (H - PT - PB);
                 return (
-                    <g key={k}
-                        onMouseEnter={() => setHover({ k, me, her })}
+                    <g key={key}
+                        onMouseEnter={() => setHover({ k: key, me, her })}
                         onMouseLeave={() => setHover(null)}>
-                        <rect x={x} y={PT} width={bw} height={H - PT - PB} fill={hover?.k === k ? 'rgba(0,0,0,0.04)' : 'transparent'} />
+                        <rect
+                            x={x}
+                            y={PT}
+                            width={bw}
+                            height={H - PT - PB}
+                            fill={selectedMonth === key ? 'rgba(217,138,166,0.14)' : hover?.k === key ? 'rgba(0,0,0,0.04)' : 'transparent'}
+                        />
                         <rect x={x + bw * 0.12} y={H - PB - hMe} width={bw * 0.34} height={hMe} rx={2} fill={ME_COLOR} />
                         <rect x={x + bw * 0.52} y={H - PB - hHer} width={bw * 0.34} height={hHer} rx={2} fill={HER_COLOR} />
                         {(i % 2 === 0 || months.length <= 14) && (
                             <text x={x + bw / 2} y={H - PB + 14} textAnchor="middle" fontSize="9" fill="#888">
-                                {k.slice(2)}
+                                {key.slice(2)}
                             </text>
                         )}
                     </g>
@@ -68,6 +76,54 @@ const MonthlyChart = () => {
     );
 };
 
+const MonthlyDataTable = ({ months, selectedMonth }) => (
+    <div className="monthly-data-wrap">
+        <table className="monthly-data-table">
+            <caption>500 天区间逐月消息数</caption>
+            <thead>
+                <tr>
+                    <th scope="col">月份</th>
+                    <th scope="col">总数</th>
+                    <th scope="col">捞鱼</th>
+                    <th scope="col">星星布丁</th>
+                </tr>
+            </thead>
+            <tbody>
+                {months.map((month) => (
+                    <tr key={month.key} className={month.key === selectedMonth ? 'is-selected' : undefined}>
+                        <th scope="row">{month.label}</th>
+                        <td>{fmt(month.total)}</td>
+                        <td>{fmt(month.me)}</td>
+                        <td>{fmt(month.her)}</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    </div>
+);
+
+const HourDataTable = ({ hours }) => (
+    <div className="hourly-data-wrap">
+        <table className="hourly-data-table">
+            <caption>全量记录逐小时消息数</caption>
+            <thead>
+                <tr>
+                    <th scope="col">时间</th>
+                    <th scope="col">消息数</th>
+                </tr>
+            </thead>
+            <tbody>
+                {hours.map((value, hour) => (
+                    <tr key={hour}>
+                        <th scope="row">{String(hour).padStart(2, '0')} 点</th>
+                        <td>{fmt(value)} 条消息</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    </div>
+);
+
 /* ---------- 24 小时分布（SVG 柱状） ---------- */
 const HourChart = () => {
     const hours = useMemo(() => Array.from({ length: 24 }, (_, h) => chatByHour[String(h)] || 0), []);
@@ -77,7 +133,8 @@ const HourChart = () => {
     const lateNight = hours[0] + hours[1] + hours[2] + hours[3];
     return (
         <div>
-            <svg viewBox={`0 0 ${W} ${H}`} className="chart-svg" role="img" aria-label="24小时聊天分布">
+            <svg viewBox={`0 0 ${W} ${H}`} className="chart-svg hourly-chart-svg" role="img" aria-label="24小时聊天分布">
+                <desc>{hours.map((value, hour) => `${hour}点：${fmt(value)}条消息`).join('；')}</desc>
                 {hours.map((v, h) => {
                     const bh = (v / max) * (H - PT - PB);
                     const isLate = h <= 3;
@@ -91,7 +148,8 @@ const HourChart = () => {
                 })}
                 <line x1={8} y1={H - PB} x2={W - 8} y2={H - PB} stroke="#ccc" />
             </svg>
-            <p className="chart-note">凌晨 0–3 点我们还聊了 <strong>{fmt(lateNight)}</strong> 句 —— 熬夜也要聊的那种喜欢。</p>
+            <HourDataTable hours={hours} />
+            <p className="chart-note">凌晨 0–3 点我们还发了 <strong>{fmt(lateNight)}</strong> 条消息 —— 熬夜也要聊的那种喜欢。</p>
         </div>
     );
 };
@@ -117,38 +175,105 @@ const RankList = ({ title, items, color }) => (
 );
 
 /* ---------- 主面板 ---------- */
-const ChatReport = ({ onClose }) => {
-    // ESC 关闭
+const ChatReport = ({ onClose, selectedMonth }) => {
+    const panelRef = useRef(null);
+    const closeRef = useRef(null);
+    const monthSectionRef = useRef(null);
+    const previousFocusRef = useRef(null);
+
+    // 模态焦点管理与 ESC：捕获阶段拦截，避免同一次按键退出 3D 房间。
     useEffect(() => {
-        const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
-        window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
+        previousFocusRef.current = document.activeElement;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        const focusFrame = requestAnimationFrame(() => closeRef.current?.focus());
+        const onKey = (e) => {
+            if (e.key !== 'Escape') return;
+            e.preventDefault();
+            e.stopPropagation();
+            onClose?.();
+        };
+        window.addEventListener('keydown', onKey, true);
+        return () => {
+            cancelAnimationFrame(focusFrame);
+            window.removeEventListener('keydown', onKey, true);
+            document.body.style.overflow = previousOverflow;
+            previousFocusRef.current?.focus?.();
+        };
     }, [onClose]);
+
+    const trapFocus = (e) => {
+        if (e.key !== 'Tab' || !panelRef.current) return;
+        const focusable = [...panelRef.current.querySelectorAll(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        )].filter((element) => !element.disabled);
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable.at(-1);
+        if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+        }
+    };
 
     const o = chatOverview;
     const topDay = chatTopDays[0] || ['—', 0];
-    const months = Object.keys(chatByMonth).length;
+    const months = relationshipInsights.months;
+    const selected = months.find((month) => month.key === selectedMonth);
+
+    useEffect(() => {
+        if (!selected) return undefined;
+        const scrollFrame = requestAnimationFrame(() => {
+            monthSectionRef.current?.scrollIntoView({ block: 'start', behavior: 'auto' });
+        });
+        return () => cancelAnimationFrame(scrollFrame);
+    }, [selected]);
 
     return (
-        <div className="chat-report-overlay" role="dialog" aria-label="聊天数据分析报告">
-            <div className="chat-report-panel">
-                <button className="chat-report-close" onClick={onClose} aria-label="关闭聊天报告">✕</button>
+        <div
+            className="chat-report-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="chat-report-title"
+            onKeyDown={trapFocus}
+            onWheel={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
+        >
+            <div className="chat-report-panel" ref={panelRef}>
+                <button ref={closeRef} className="chat-report-close" onClick={onClose} aria-label="关闭聊天报告">✕</button>
                 <header className="chat-report-header">
-                    <h2>我们的聊天报告 💬</h2>
+                    <h2 id="chat-report-title">我们的聊天报告 💬</h2>
                     <p className="chat-report-sub">
-                        {o.first_date} ~ {o.last_date} · {months} 个月 · 活跃 {o.active_days} 天
+                        全量记录 {o.first_date} ~ {o.last_date} · {fmt(o.total)} 条
                     </p>
+                    {selected && <p className="chat-report-selection">你从「{selected.label}」走进了这份报告</p>}
                 </header>
 
-                <div className="chat-report-scroll">
+                <div className="chat-report-scroll" tabIndex="0" aria-label="聊天报告正文">
                     {/* (a) 总量 */}
                     <section className="stat-hero">
                         <div className="stat-big">{fmt(o.total)}</div>
                         <div className="stat-big-label">我们一起发送的消息总数</div>
                         <div className="stat-hero-note">
-                            从 {o.first_date} 到 {o.last_date}，平均每天 {o.avg_per_day} 句，
+                            全量记录中共有 {o.active_days} 个日期留下消息，平均每个有记录的日期 {o.avg_per_day} 条消息，
                             最长的一条消息有 {o.longest_len} 个字。
                         </div>
+                    </section>
+
+                    <section className="relationship-window" aria-labelledby="relationship-window-title">
+                        <h3 id="relationship-window-title">500 天里的聊天年轮</h3>
+                        <div className="relationship-window-grid">
+                            <div><strong>{fmt(relationshipInsights.total)}</strong><span>500 天区间消息</span></div>
+                            <div><strong>{relationshipInsights.activeDays}</strong><span>留下记录的日期</span></div>
+                            <div><strong>{relationshipInsights.months.length}</strong><span>沿绳展开的月份</span></div>
+                        </div>
+                        <p>
+                            统计区间为 {relationshipInsights.start} 至 {relationshipInsights.end}，共 {relationshipInsights.calendarDays} 个日历日。
+                            唯一没有聊天记录的日期是 {relationshipInsights.missingDates.join('、')}。
+                        </p>
                     </section>
 
                     {/* (b) 双方对比 */}
@@ -161,34 +286,35 @@ const ChatReport = ({ onClose }) => {
                     </section>
 
                     {/* 月度曲线 */}
-                    <section>
-                        <h3>每个月的我们</h3>
-                        <p className="chart-legend"><span style={{ color: ME_COLOR }}>■</span> 捞鱼　<span style={{ color: HER_COLOR }}>■</span> 星星布丁</p>
-                        <MonthlyChart />
+                    <section ref={monthSectionRef}>
+                        <h3>每个月的我们（500 天区间）</h3>
+                        <p className="chart-legend"><span style={{ color: ME_COLOR }}>■</span> 捞鱼 <span style={{ color: HER_COLOR }}>■</span> 星星布丁</p>
+                        <MonthlyChart months={months} selectedMonth={selectedMonth} />
+                        <MonthlyDataTable months={months} selectedMonth={selectedMonth} />
                     </section>
 
                     {/* 时刻分布 */}
                     <section>
-                        <h3>我们在什么时候聊天</h3>
+                        <h3>我们在什么时候聊天（全量记录）</h3>
                         <HourChart />
                     </section>
 
                     {/* (c) 趣味发现 */}
                     <section>
-                        <h3>一些有趣的发现 ✨</h3>
+                        <h3>一些全量记录里的发现 ✨</h3>
                         <div className="fact-grid">
                             <div className="fact-card">🏆 最能聊的一天<br /><strong>{topDay[0]}</strong><br />一天 {fmt(topDay[1])} 条消息</div>
-                            <div className="fact-card">🌅 每天第一句<br />捞鱼先开口 {o.first_daily_me} 天<br />星星布丁先开口 {o.first_daily_her} 天</div>
-                            <div className="fact-card">😴 熬夜冠军区（0-3点）<br />捞鱼 {fmt(o.late_night_me)} 句<br />星星布丁 {fmt(o.late_night_her)} 句</div>
+                            <div className="fact-card">🌅 每天第一条<br />捞鱼先开口 {o.first_daily_me} 天<br />星星布丁先开口 {o.first_daily_her} 天</div>
+                            <div className="fact-card">😴 熬夜冠军区（0-3点）<br />捞鱼 {fmt(o.late_night_me)} 条消息<br />星星布丁 {fmt(o.late_night_her)} 条消息</div>
                             <div className="fact-card">👶 「宝宝」称呼<br />一共出现 {fmt(chatFacts.baobao.me + chatFacts.baobao.her)} 次<br />捞鱼 {fmt(chatFacts.baobao.me)} 次 · 布丁 {fmt(chatFacts.baobao.her)} 次</div>
-                            <div className="fact-card">😂 「笑死」<br />出现了 {fmt(chatFacts.xiaoSiLe)} 次<br />「哈哈」更是数不清</div>
-                            <div className="fact-card">💗 每天都说话<br />{o.active_days} 天里没有一天断过联</div>
+                            <div className="fact-card">😂 「笑死」与「哈哈」<br />「笑死」出现 {fmt(chatFacts.xiaoSiLe)} 次<br />「哈哈」合计 {fmt(chatFacts.haha_me + chatFacts.haha_her)} 次</div>
+                            <div className="fact-card">💗 500 天聊天年轮<br />500 天里有 {relationshipInsights.activeDays} 天留下记录<br />唯一空白是 {relationshipInsights.missingDates[0]}</div>
                         </div>
                     </section>
 
                     {/* 表情排行 */}
                     <section>
-                        <h3>我们的表情包语言</h3>
+                        <h3>我们的表情包语言（全量记录）</h3>
                         <div className="rank-columns">
                             <RankList title="捞鱼最爱发的表情" items={chatEmoji.me.slice(0, 8)} color={ME_COLOR} />
                             <RankList title="星星布丁最爱发的表情" items={chatEmoji.her.slice(0, 8)} color={HER_COLOR} />
@@ -196,7 +322,8 @@ const ChatReport = ({ onClose }) => {
                     </section>
 
                     <footer className="chat-report-footer">
-                        以上全部来自我们真实聊天记录的统计分析（仅文本，不含图片语音）。<br />
+                        以上全部来自我们真实聊天记录的统计分析；全量与 500 天区间已分别标注。<br />
+                        消息总量包含微信导出的各类消息；文字长度、称呼与词语统计只分析文本内容，未解析图片和语音内容。<br />
                         —— 写在第 500 天之后 · 捞鱼 💝
                     </footer>
                 </div>

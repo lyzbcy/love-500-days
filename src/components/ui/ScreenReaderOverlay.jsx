@@ -1,7 +1,11 @@
 import { useScene } from '../../context/SceneContext';
 import { travels, games, milestones } from '../../content';
-import { chatOverview } from '../../chatStats.js';
+import { chatByDay, chatOverview } from '../../chatStats.js';
+import { buildRelationshipInsights } from '../../utils/chatInsights.js';
+import { isChatReportOpen, openChatReport } from '../../utils/chatReportStore.js';
 import '../../styles/ScreenReaderOverlay.scss';
+
+const relationshipInsights = buildRelationshipInsights(chatByDay);
 
 /**
  * ScreenReaderOverlay — A7 Accessibility
@@ -11,7 +15,28 @@ import '../../styles/ScreenReaderOverlay.scss';
  * Visually hidden via .sr-only but fully accessible to assistive tech.
  */
 const ScreenReaderOverlay = () => {
-    const { hasEntered, isInRoom, currentRoom, teleportTo, requestExit } = useScene();
+    const {
+        hasEntered,
+        isInRoom,
+        currentRoom,
+        exitRequested,
+        isTeleporting,
+        teleportTo,
+        requestExit,
+        markEntered,
+    } = useScene();
+    const goToRoom = (room) => {
+        if (isChatReportOpen()) return;
+        teleportTo(room);
+    };
+    const exitToCorridor = () => {
+        if (isChatReportOpen()) return;
+        requestExit();
+    };
+    const openAccessibleChatReport = () => {
+        if (exitRequested || isTeleporting || !isInRoom || currentRoom !== 'chat' || isChatReportOpen()) return;
+        openChatReport();
+    };
     
     return (
         <div className="sr-overlay" role="complementary" aria-label="3D 纪念站的辅助导航">
@@ -26,7 +51,10 @@ const ScreenReaderOverlay = () => {
                 <h2>站内导航</h2>
 
                 {!hasEntered && (
-                    <p>欢迎来到我们的恋爱 500 天纪念站。点击或按回车键打开一扇门，走进我们的回忆。</p>
+                    <>
+                        <p>欢迎来到我们的恋爱 500 天纪念站。选择下方按钮走进我们的回忆。</p>
+                        <button onClick={markEntered} type="button">进入纪念站</button>
+                    </>
                 )}
 
                 {hasEntered && !isInRoom && (
@@ -34,27 +62,27 @@ const ScreenReaderOverlay = () => {
                         <p>你正在 3D 走廊里。选择一扇门走进去吧：</p>
                         <ul>
                             <li>
-                                <button onClick={() => teleportTo('about')} type="button">
+                                <button onClick={() => goToRoom('about')} type="button">
                                     关于我们 —— 我们的故事和一路走来的日子
                                 </button>
                             </li>
                             <li>
-                                <button onClick={() => teleportTo('gallery')} type="button">
+                                <button onClick={() => goToRoom('gallery')} type="button">
                                     旅行之门 —— 我们一起去过的地方
                                 </button>
                             </li>
                             <li>
-                                <button onClick={() => teleportTo('contact')} type="button">
+                                <button onClick={() => goToRoom('contact')} type="button">
                                     告白之门 —— 写给你的信
                                 </button>
                             </li>
                             <li>
-                                <button onClick={() => teleportTo('studio')} type="button">
+                                <button onClick={() => goToRoom('studio')} type="button">
                                     游戏之门 —— 我们一起玩过的游戏
                                 </button>
                             </li>
                             <li>
-                                <button onClick={() => teleportTo('chat')} type="button">
+                                <button onClick={() => goToRoom('chat')} type="button">
                                     聊天之门 —— 我们的聊天数据分析报告
                                 </button>
                             </li>
@@ -71,7 +99,7 @@ const ScreenReaderOverlay = () => {
                                         currentRoom === 'studio' ? '「游戏之门」' :
                                             currentRoom === 'chat' ? '「聊天之门」' : currentRoom}房间里。
                         </p>
-                        <button onClick={requestExit} type="button">
+                        <button onClick={exitToCorridor} type="button">
                             回到 3D 走廊
                         </button>
 
@@ -140,9 +168,11 @@ const ScreenReaderOverlay = () => {
                                 <p>
                                     从 {chatOverview.first_date} 到 {chatOverview.last_date}，
                                     我们一共发送了 {chatOverview.total} 条消息：捞鱼 {chatOverview.me} 条，
-                                    星星布丁 {chatOverview.her} 条，活跃天数 {chatOverview.active_days} 天。
-                                    进入房间后点击中央的圆按钮，可以查看完整的统计图表。
+                                    星星布丁 {chatOverview.her} 条，共有 {chatOverview.active_days} 个日期留下记录。
+                                    房间的晾衣绳上有 {relationshipInsights.months.length} 张月份纸条，记录恋爱 500 天中的
+                                    {relationshipInsights.total} 条消息；滚动或横向拖动浏览，点击任意纸条可查看完整统计图表。
                                 </p>
+                                <button onClick={openAccessibleChatReport} type="button">打开完整聊天报告</button>
                             </div>
                         )}
 
@@ -150,19 +180,19 @@ const ScreenReaderOverlay = () => {
                         <h3>快速切换</h3>
                         <ul>
                             {currentRoom !== 'about' && (
-                                <li><button onClick={() => teleportTo('about')} type="button">去「关于我们」</button></li>
+                                <li><button onClick={() => goToRoom('about')} type="button">去「关于我们」</button></li>
                             )}
                             {currentRoom !== 'gallery' && (
-                                <li><button onClick={() => teleportTo('gallery')} type="button">去「旅行之门」</button></li>
+                                <li><button onClick={() => goToRoom('gallery')} type="button">去「旅行之门」</button></li>
                             )}
                             {currentRoom !== 'contact' && (
-                                <li><button onClick={() => teleportTo('contact')} type="button">去「告白之门」</button></li>
+                                <li><button onClick={() => goToRoom('contact')} type="button">去「告白之门」</button></li>
                             )}
                             {currentRoom !== 'studio' && (
-                                <li><button onClick={() => teleportTo('studio')} type="button">去「游戏之门」</button></li>
+                                <li><button onClick={() => goToRoom('studio')} type="button">去「游戏之门」</button></li>
                             )}
                             {currentRoom !== 'chat' && (
-                                <li><button onClick={() => teleportTo('chat')} type="button">去「聊天之门」</button></li>
+                                <li><button onClick={() => goToRoom('chat')} type="button">去「聊天之门」</button></li>
                             )}
                         </ul>
                     </>

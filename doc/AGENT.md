@@ -13,6 +13,7 @@
 - ✅ 已上线：https://lyzbcy.github.io/love-500-days/
 - ✅ 五扇门：游戏(Studio) / 旅行(Gallery) / 告白(Contact) / 聊天(Chat) / 关于(About)
 - ✅ 聊天之门：真实微信聊天统计（92,868 条，2024-10-25 ~ 2026-08-22），无占位符
+- ✅ 聊天之门 500 天主线：2025-04-09 ~ 2026-08-21，共 92,698 条；17 个月份纸条；499 个日期有记录，唯一空白为 2026-03-21
 - ⏳ 其它房间（游戏/旅行/告白）内容仍为占位符，等真实素材（照片、文案）后填入 `src/content.ts`
 
 ## 目录导览（渐进式披露）
@@ -36,6 +37,16 @@
    - 已知坑③：同一会话分散在 message_0~3.db，需按 `md5(wxid)` 合并导出
 3. 用 `output/analysis.json` 重新生成 `src/chatStats.js`（字段结构看现有文件头部）
 4. `npm run build` 验证后 push
+
+## 聊天之门实现约束
+
+- `chatStats.js` 的 `chatByDay` / `chatByMonth` 数组顺序是 `[星星布丁, 捞鱼]`，不要直接按 `[me, her]` 解构；统一通过 `src/utils/chatInsights.js` 使用显式字段。
+- 房间月份纸条只统计恋爱 500 天区间；完整报告顶部的 92,868 条是全量聊天范围，两种口径必须分别标注。
+- 聊天报告必须渲染在 Canvas 外的 `ChatReportHost`；打开/关闭状态统一走 `chatReportStore.js`，不要恢复 R3F 内 DOM Portal 或并行自建状态。
+- 报告打开时，聊天房间 Observer 必须卸载；DoorSection 的 Esc 退出必须先检查报告是否打开。
+- 预热、颜料过渡、离场和传送期间必须禁用月份纸条点击；所有消息总量统一使用“条消息”，不得与纯文字口径混用。
+- 聊天门的三份专属视觉资源不可再复用旅行门：`drzwichat.webp`、`drzwichat_painted.webp`、`map_chat_painted.webp`。
+- 回归至少运行 `node --test`、生产构建，并实测桌面/390×844 下的地图、滚动/拖动、纸条点击、报告滚动、两次 Esc 和再次进入。
 
 ## 会话内 待办/未决问题
 

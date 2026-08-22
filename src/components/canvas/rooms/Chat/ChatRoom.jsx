@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, useMemo, memo } from 'react';
+import { useRef, useState, useEffect, useMemo, useSyncExternalStore, memo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text, PositionalAudio } from '@react-three/drei';
 import * as THREE from 'three';
@@ -11,7 +11,15 @@ import { usePaintMaterial } from '../Gallery/usePaintMaterial';
 import PaperMaterial from '../Gallery/PaperMaterial';
 import GalleryClouds from '../Gallery/GalleryClouds';
 import { CJK_FONT_URL } from '../../../../utils/cjkFont.js';
-import { chatOverview, chatTopDays, chatEmoji } from '../../../../chatStats.js';
+import { chatByDay } from '../../../../chatStats.js';
+import { buildRelationshipInsights } from '../../../../utils/chatInsights.js';
+import {
+    closeChatReport,
+    getChatReportServerSnapshot,
+    getChatReportSnapshot,
+    openChatReport,
+    subscribeChatReport,
+} from '../../../../utils/chatReportStore.js';
 
 gsap.registerPlugin(Observer);
 
@@ -38,6 +46,7 @@ const fmt = (n) => n.toLocaleString('zh-CN');
 
 // 纸条间距与总数（横向滚动的换行宽度）
 const GAP = 2.5;
+const relationshipInsights = buildRelationshipInsights(chatByDay);
 
 // 纯白画纸纹理（与旅行之门一致的纸底）
 const usePaperTexture = () => {
@@ -88,7 +97,19 @@ const ChatRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     // ===== 横向滚动状态（与旅行之门同款：目标值 + 每帧 lerp） =====
     const targetScroll = useRef(0);
     const currentScroll = useRef(0);
-    const [reportOpen, setReportOpen] = useState(false);
+    const reportState = useSyncExternalStore(
+        subscribeChatReport,
+        getChatReportSnapshot,
+        getChatReportServerSnapshot,
+    );
+    const reportOpen = reportState.open;
+    const [isTransitioning, setIsTransitioning] = useState(false);
+    const interactionDisabled = reportOpen
+        || isTransitioning
+        || isTeleporting
+        || isExiting
+        || isWarmup
+        || !showRoom;
 
     useEffect(() => {
         if (audioRef.current && audioRef.current.setVolume) {
@@ -97,30 +118,22 @@ const ChatRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     }, [effectiveVolume]);
 
     // 点击纸条：纸张音效 + 通知 DOM 层打开报告（报告渲染在 Canvas 外，见 ChatReportHost）
-    const handleCardClick = () => {
+    const handleCardClick = (month) => {
+        if (interactionDisabled) return;
         const vol = isMuted ? 0 : CLICK_AUDIO_SETTINGS.volume * globalVolume;
         if (paperAudioRef.current) {
             paperAudioRef.current.setVolume(vol);
             if (paperAudioRef.current.isPlaying) paperAudioRef.current.stop();
             paperAudioRef.current.play();
         }
-        if (!isWarmup) {
-            window.dispatchEvent(new CustomEvent('open-chat-report'));
-            unlockAchievement('chat_reader');
-        }
+        openChatReport(month);
+        unlockAchievement('chat_reader');
     };
-
-    // 报告关闭后恢复交互（由 DOM 层广播）
-    useEffect(() => {
-        const onClose = () => setReportOpen(false);
-        window.addEventListener('close-chat-report', onClose);
-        return () => window.removeEventListener('close-chat-report', onClose);
-    }, []);
 
     useEffect(() => {
         if (isExiting || isTeleporting) {
             hidePopup();
-            window.dispatchEvent(new CustomEvent('close-chat-report-quiet'));
+            closeChatReport({ quiet: true });
         }
     }, [isExiting, isTeleporting, hidePopup]);
 
@@ -134,13 +147,13 @@ const ChatRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         noiseAxes: 'yz'
     });
 
-    const [isTransitioning, setIsTransitioning] = useState(false);
     const wasTeleportedRef = useRef(false);
     useEffect(() => {
         if (isTeleporting) wasTeleportedRef.current = true;
     }, [isTeleporting]);
 
     useEffect(() => {
+        let transitionTimer;
         if (showRoom && !isWarmup) {
             if (wasTeleportedRef.current || isTeleporting) {
                 uniformsData.uPaintProgress.value = 1.0;
@@ -149,11 +162,12 @@ const ChatRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 setIsTransitioning(true);
                 resetPaint();
                 animatePaint(0.2, 2.5);
-                setTimeout(() => setIsTransitioning(false), 2700);
+                transitionTimer = window.setTimeout(() => setIsTransitioning(false), 2700);
             }
         } else {
             uniformsData.uPaintProgress.value = 1.0;
         }
+        return () => window.clearTimeout(transitionTimer);
     }, [showRoom, isWarmup, isTeleporting]);
 
     // 就绪信号
@@ -173,57 +187,39 @@ const ChatRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 
     const paperTexture = usePaperTexture();
     useEffect(() => () => { paperTexture.dispose(); }, [paperTexture]);
+    const clothespinTexture = useTextureLazy('./textures/gallery/klamerka.webp');
 
     const curve = useRopeCurve();
     const ropeGeometry = useMemo(() => {
         return new THREE.TubeGeometry(curve, 64, 0.015, 8, false);
     }, [curve]);
+    useEffect(() => () => ropeGeometry.dispose(), [ropeGeometry]);
 
-    const { total, me, her, first_date, last_date, active_days, avg_per_day } = chatOverview;
-    const topDay = chatTopDays[0] || ['—', 0];
-
-    // 晾着的聊天纸条（真实数据）
-    const chatNotes = useMemo(() => ([
-        { title: `${fmt(total)} 句话`, sub: `${first_date} 到 ${last_date}`, note: '我们一起发送的消息总数' },
-        { title: `捞鱼 ${fmt(me)} 句`, sub: `星星布丁 ${fmt(her)} 句`, note: '谁的话更多？点开看对比' },
-        { title: `活跃 ${active_days} 天`, sub: `平均每天 ${avg_per_day} 句`, note: '没有一天断过联' },
-        { title: `最能聊的一天`, sub: `${topDay[0]} · ${fmt(topDay[1])} 条`, note: '那天我们说了好多好多' },
-        { title: `最爱发的表情`, sub: `都是「偷笑」`, note: `你 ${chatEmoji.me[0]?.[1] || 0} 次 · 她 ${chatEmoji.her[0]?.[1] || 0} 次` },
-        { title: `凌晨也在聊`, sub: `0-3 点 ${fmt(chatOverview.late_night_me + chatOverview.late_night_her)} 句`, note: '熬夜也要聊的那种喜欢' },
-    ]), [total, me, her, first_date, last_date, active_days, avg_per_day, topDay]);
+    // 500 天聊天年轮：17 张月份纸条，全部从真实逐日记录推导。
+    const chatNotes = relationshipInsights.months;
 
     // ===== 滚轮 / 触摸拖动 横向滚动（与旅行之门同款 Observer） =====
-    const lastTouchX = useRef(0);
     useEffect(() => {
+        if (interactionDisabled) {
+            return undefined;
+        }
+
         const scrollObserver = Observer.create({
             target: window,
             type: "wheel,touch,pointer",
             wheelSpeed: -1,
+            preventDefault: true,
             onWheel: (e) => {
-                if (!showRoom || reportOpen || isTransitioning) return;
                 const orig = e.event;
-                orig.preventDefault();
+                if (orig.cancelable) orig.preventDefault();
                 targetScroll.current += orig.deltaY * 0.005;
             },
-            onPress: (e) => {
-                if (!showRoom || reportOpen || isTransitioning) return;
-                const orig = e.event;
-                if (orig.touches && orig.touches.length === 1) {
-                    lastTouchX.current = orig.touches[0].clientX;
-                }
-            },
             onDrag: (e) => {
-                if (!showRoom || reportOpen || isTransitioning) return;
-                const orig = e.event;
-                if (orig.touches && orig.touches.length === 1) {
-                    const deltaX = lastTouchX.current - orig.touches[0].clientX;
-                    lastTouchX.current = orig.touches[0].clientX;
-                    targetScroll.current += deltaX * 0.008;
-                }
+                targetScroll.current -= e.deltaX * 0.008;
             }
         });
         return () => scrollObserver.kill();
-    }, [showRoom, reportOpen, isTransitioning]);
+    }, [interactionDisabled]);
 
     // 滚动平滑
     useFrame((state, delta) => {
@@ -257,27 +253,30 @@ const ChatRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 {/* 房间标题（与旅行之门同款排版） */}
                 <Text
                     font={CJK_FONT_URL}
-                    fontSize={0.42}
+                    fontSize={isMobile ? 0.27 : 0.42}
                     color="#1a1a1a"
                     anchorX="center"
                     anchorY="middle"
                     position={[0, 3.1, -3]}
-                    maxWidth={6}
+                    maxWidth={isMobile ? 3.2 : 6}
                     textAlign="center"
                 >
                     聊天之门
                 </Text>
                 <Text
                     font={CJK_FONT_URL}
-                    fontSize={0.16}
+                    fontSize={isMobile ? 0.105 : 0.16}
                     color="#333333"
                     anchorX="center"
                     anchorY="middle"
                     position={[0, 2.6, -3]}
-                    maxWidth={6}
+                    maxWidth={isMobile ? 2.9 : 6}
+                    lineHeight={1.55}
                     textAlign="center"
                 >
-                    滚动翻阅晾衣绳上的聊天纸条 · 点击纸条看完整报告
+                    {isMobile
+                        ? '左右拖动月份纸条\n点击打开完整聊天报告'
+                        : '滚动翻阅 500 天里的月份纸条 · 点击纸条看完整报告'}
                 </Text>
 
                 {/* 庭院地面（手绘地板贴图，同旅行之门） */}
@@ -291,19 +290,20 @@ const ChatRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 {/* 晾着的聊天纸条（可横向滚动） */}
                 {chatNotes.map((note, i) => (
                     <ChatNoteCard
-                        key={i}
+                        key={note.key}
                         index={i}
                         count={chatNotes.length}
                         note={note}
                         curve={curve}
                         paperTexture={paperTexture}
+                        clothespinTexture={clothespinTexture}
                         currentScroll={currentScroll}
                         onClick={handleCardClick}
                         paintProgress={uniformsData.uPaintProgress}
                         roomOrigin={uniformsData.uRoomOrigin}
                         isMobile={isMobile}
                         isTransitioning={isTransitioning}
-                        interactionDisabled={reportOpen}
+                        interactionDisabled={interactionDisabled}
                     />
                 ))}
 
@@ -357,22 +357,27 @@ const useTextureLazy = (url) => {
     const [tex, setTex] = useState(null);
     useEffect(() => {
         let disposed = false;
+        let loadedTexture = null;
         const loader = new THREE.TextureLoader();
         loader.load(url, (t) => {
             if (disposed) { t.dispose(); return; }
+            loadedTexture = t;
             t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
             t.repeat.set(0.5, 0.5 * 1.835);
             t.colorSpace = THREE.SRGBColorSpace;
             t.needsUpdate = true;
             setTex(t);
         }, undefined, () => { /* 加载失败保持 null */ });
-        return () => { disposed = true; };
+        return () => {
+            disposed = true;
+            loadedTexture?.dispose();
+        };
     }, [url]);
     return tex;
 };
 
 // 晾着的聊天纸条：木夹 + 手绘纸材质 + 微风摆动 + 随滚动沿晾衣绳循环
-const ChatNoteCard = memo(({ index, count, note, curve, paperTexture, currentScroll, onClick, paintProgress, roomOrigin, isMobile, isTransitioning, interactionDisabled }) => {
+const ChatNoteCard = memo(({ index, count, note, curve, paperTexture, clothespinTexture, currentScroll, onClick, paintProgress, roomOrigin, isMobile, isTransitioning, interactionDisabled }) => {
     const cardRef = useRef();
     const [hovered, setHovered] = useState(false);
 
@@ -415,7 +420,7 @@ const ChatNoteCard = memo(({ index, count, note, curve, paperTexture, currentScr
             ref={cardRef}
             onClick={(e) => {
                 e.stopPropagation();
-                if (!interactionDisabled && !isTransitioning) onClick();
+                if (!interactionDisabled && !isTransitioning) onClick(note.key);
             }}
             onPointerEnter={(e) => {
                 if (isMobile || isTransitioning || interactionDisabled) return;
@@ -425,7 +430,7 @@ const ChatNoteCard = memo(({ index, count, note, curve, paperTexture, currentScr
             onPointerLeave={() => setHovered(false)}
         >
             {/* 木夹（与旅行之门同款贴图） */}
-            <ChatClothespin />
+            <ChatClothespin texture={clothespinTexture} />
 
             {/* 纸条本体（挂在夹子下方） */}
             <group position={[0, -1.05, 0]}>
@@ -454,7 +459,7 @@ const ChatNoteCard = memo(({ index, count, note, curve, paperTexture, currentScr
                     textAlign="center"
                     fillOpacity={0.95}
                 >
-                    {note.title}
+                    {note.label}
                 </Text>
                 <Text
                     font={CJK_FONT_URL}
@@ -466,7 +471,7 @@ const ChatNoteCard = memo(({ index, count, note, curve, paperTexture, currentScr
                     maxWidth={1.25}
                     textAlign="center"
                 >
-                    {note.sub}
+                    {fmt(note.total)} 条消息
                 </Text>
                 <Text
                     font={CJK_FONT_URL}
@@ -479,22 +484,35 @@ const ChatNoteCard = memo(({ index, count, note, curve, paperTexture, currentScr
                     lineHeight={1.5}
                     textAlign="center"
                 >
-                    {note.note}
+                    捞鱼 {fmt(note.me)} · 布丁 {fmt(note.her)}
                 </Text>
+                <group position={[-0.56, -0.52, 0.025]}>
+                    <mesh position={[0.56, 0, 0]}>
+                        <planeGeometry args={[1.12, 0.055]} />
+                        <meshBasicMaterial color="#e8dfd1" />
+                    </mesh>
+                    <mesh position={[(1.12 * (note.me / note.total)) / 2, 0, 0.002]}>
+                        <planeGeometry args={[1.12 * (note.me / note.total), 0.055]} />
+                        <meshBasicMaterial color="#7fae8f" />
+                    </mesh>
+                    <mesh position={[1.12 * (note.me / note.total) + (1.12 * (note.her / note.total)) / 2, 0, 0.003]}>
+                        <planeGeometry args={[1.12 * (note.her / note.total), 0.055]} />
+                        <meshBasicMaterial color="#d98aa6" />
+                    </mesh>
+                </group>
             </group>
         </group>
     );
 });
 
 // 木夹贴图（加载失败时退化为小色块）
-const ChatClothespin = () => {
-    const tex = useTextureLazy('./textures/gallery/klamerka.webp');
+const ChatClothespin = ({ texture }) => {
     return (
         <mesh position={[0, -0.08, 0.15]} rotation={[0, 0, Math.PI]}>
             <planeGeometry args={[0.3, 0.2]} />
             <meshBasicMaterial
                 color="#e0e0e0"
-                map={tex || undefined}
+                map={texture || undefined}
                 transparent={true}
                 alphaTest={0.1}
                 side={THREE.DoubleSide}
