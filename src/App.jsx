@@ -12,6 +12,7 @@ import { SceneProvider, useScene } from './context/SceneContext';
 import NavigationUI from './components/ui/NavigationUI';
 import VersionBadge from './components/ui/VersionBadge';
 import GlobalOverlay from './components/ui/GlobalOverlay';
+import ChatReportHost from './components/ui/ChatReportHost';
 import ScreenReaderOverlay from './components/ui/ScreenReaderOverlay';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 
@@ -194,6 +195,7 @@ function AppContent() {
               <NavigationUI />
               <VersionBadge />
               <GlobalOverlay />
+              <ChatReportHost />
               <PaperTransition />
               <ScreenReaderOverlay />
             </>

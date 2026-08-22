@@ -2,7 +2,8 @@ import { useRef, useState, useEffect, useMemo, memo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text, PositionalAudio } from '@react-three/drei';
 import * as THREE from 'three';
-import { createPortal } from 'react-dom';
+import gsap from 'gsap';
+import { Observer } from 'gsap/all';
 import { useScene } from '../../../../context/SceneContext';
 import { useAchievements } from '../../../../context/AchievementsContext';
 import { useAudio } from '../../../../context/AudioManager';
@@ -10,17 +11,19 @@ import { usePaintMaterial } from '../Gallery/usePaintMaterial';
 import PaperMaterial from '../Gallery/PaperMaterial';
 import GalleryClouds from '../Gallery/GalleryClouds';
 import { CJK_FONT_URL } from '../../../../utils/cjkFont.js';
-import ChatReport from './ChatReport';
 import { chatOverview, chatTopDays, chatEmoji } from '../../../../chatStats.js';
+
+gsap.registerPlugin(Observer);
 
 // ============================================
 // 聊天之门 —— 晾着聊天纸条的庭院
-// 视觉语言与旅行之门一致：手绘纸张 + 晾衣绳 + 木夹 + 颜料晕染过渡
-// 每张纸条都是真实的聊天统计，点击任意纸条打开完整报告
+// 视觉与交互语言与旅行之门一致：
+//   手绘纸张 + 晾衣绳 + 木夹 + 颜料晕染过渡
+//   滚轮 / 触摸拖动 横向滚动纸条，点击纸条打开完整报告（DOM 层，Canvas 外渲染）
 // ============================================
 
 export const AUDIO_SETTINGS = {
-    volume: 0.35,   // 环境音（城市微风的音量，比旅行之门更轻）
+    volume: 0.35,   // 环境音（比旅行之门更轻）
     distance: 2,
     rolloff: 1.5
 };
@@ -33,6 +36,9 @@ export const CLICK_AUDIO_SETTINGS = {
 
 const fmt = (n) => n.toLocaleString('zh-CN');
 
+// 纸条间距与总数（横向滚动的换行宽度）
+const GAP = 2.5;
+
 // 纯白画纸纹理（与旅行之门一致的纸底）
 const usePaperTexture = () => {
     return useMemo(() => {
@@ -42,7 +48,6 @@ const usePaperTexture = () => {
         const ctx = canvas.getContext('2d');
         ctx.fillStyle = '#f7f2e8';
         ctx.fillRect(0, 0, 256, 256);
-        // 轻微纸纹
         ctx.strokeStyle = 'rgba(0,0,0,0.03)';
         for (let i = 0; i < 256; i += 6) {
             ctx.beginPath();
@@ -61,11 +66,11 @@ const usePaperTexture = () => {
 const useRopeCurve = () => {
     return useMemo(() => {
         return new THREE.CatmullRomCurve3([
-            new THREE.Vector3(-10, 2.6, -5.5),
-            new THREE.Vector3(-5, 2.1, -4.5),
+            new THREE.Vector3(-12, 2.7, -6),
+            new THREE.Vector3(-6, 2.1, -4.6),
             new THREE.Vector3(0, 1.9, -4),
-            new THREE.Vector3(5, 2.1, -4.5),
-            new THREE.Vector3(10, 2.6, -5.5),
+            new THREE.Vector3(6, 2.1, -4.6),
+            new THREE.Vector3(12, 2.7, -6),
         ]);
     }, []);
 };
@@ -76,10 +81,14 @@ const ChatRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     const { globalVolume, isMuted } = useAudio();
     const effectiveVolume = isMuted ? 0 : AUDIO_SETTINGS.volume * globalVolume;
 
-    const [reportOpen, setReportOpen] = useState(false);
     const audioRef = useRef();
     const paperAudioRef = useRef();
     const groupRef = useRef();
+
+    // ===== 横向滚动状态（与旅行之门同款：目标值 + 每帧 lerp） =====
+    const targetScroll = useRef(0);
+    const currentScroll = useRef(0);
+    const [reportOpen, setReportOpen] = useState(false);
 
     useEffect(() => {
         if (audioRef.current && audioRef.current.setVolume) {
@@ -87,7 +96,7 @@ const ChatRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         }
     }, [effectiveVolume]);
 
-    // 点击纸条：纸张音效 + 打开报告
+    // 点击纸条：纸张音效 + 通知 DOM 层打开报告（报告渲染在 Canvas 外，见 ChatReportHost）
     const handleCardClick = () => {
         const vol = isMuted ? 0 : CLICK_AUDIO_SETTINGS.volume * globalVolume;
         if (paperAudioRef.current) {
@@ -95,14 +104,23 @@ const ChatRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             if (paperAudioRef.current.isPlaying) paperAudioRef.current.stop();
             paperAudioRef.current.play();
         }
-        setReportOpen(true);
-        if (!isWarmup) unlockAchievement('chat_reader');
+        if (!isWarmup) {
+            window.dispatchEvent(new CustomEvent('open-chat-report'));
+            unlockAchievement('chat_reader');
+        }
     };
+
+    // 报告关闭后恢复交互（由 DOM 层广播）
+    useEffect(() => {
+        const onClose = () => setReportOpen(false);
+        window.addEventListener('close-chat-report', onClose);
+        return () => window.removeEventListener('close-chat-report', onClose);
+    }, []);
 
     useEffect(() => {
         if (isExiting || isTeleporting) {
             hidePopup();
-            setReportOpen(false);
+            window.dispatchEvent(new CustomEvent('close-chat-report-quiet'));
         }
     }, [isExiting, isTeleporting, hidePopup]);
 
@@ -125,7 +143,6 @@ const ChatRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     useEffect(() => {
         if (showRoom && !isWarmup) {
             if (wasTeleportedRef.current || isTeleporting) {
-                // 地图传送时跳过晕染动画
                 uniformsData.uPaintProgress.value = 1.0;
                 setIsTransitioning(false);
             } else {
@@ -139,17 +156,18 @@ const ChatRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         }
     }, [showRoom, isWarmup, isTeleporting]);
 
-    // 就绪信号（等几帧让纹理/着色器编译完）
+    // 就绪信号
     const hasSignaledReady = useRef(false);
     const frameCount = useRef(0);
     useFrame(() => {
         updateRoomOrigin(groupRef);
-        if (hasSignaledReady.current) return;
-        frameCount.current++;
-        if (frameCount.current >= 5) {
-            hasSignaledReady.current = true;
-            onReady?.();
-            if (!isWarmup) setTimeout(() => showTutorial('chat_reader'), 2000);
+        if (!hasSignaledReady.current) {
+            frameCount.current++;
+            if (frameCount.current >= 5) {
+                hasSignaledReady.current = true;
+                onReady?.();
+                if (!isWarmup) setTimeout(() => showTutorial('chat_reader'), 2000);
+            }
         }
     });
 
@@ -172,7 +190,45 @@ const ChatRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         { title: `最能聊的一天`, sub: `${topDay[0]} · ${fmt(topDay[1])} 条`, note: '那天我们说了好多好多' },
         { title: `最爱发的表情`, sub: `都是「偷笑」`, note: `你 ${chatEmoji.me[0]?.[1] || 0} 次 · 她 ${chatEmoji.her[0]?.[1] || 0} 次` },
         { title: `凌晨也在聊`, sub: `0-3 点 ${fmt(chatOverview.late_night_me + chatOverview.late_night_her)} 句`, note: '熬夜也要聊的那种喜欢' },
-    ]), []);
+    ]), [total, me, her, first_date, last_date, active_days, avg_per_day, topDay]);
+
+    // ===== 滚轮 / 触摸拖动 横向滚动（与旅行之门同款 Observer） =====
+    const lastTouchX = useRef(0);
+    useEffect(() => {
+        const scrollObserver = Observer.create({
+            target: window,
+            type: "wheel,touch,pointer",
+            wheelSpeed: -1,
+            onWheel: (e) => {
+                if (!showRoom || reportOpen || isTransitioning) return;
+                const orig = e.event;
+                orig.preventDefault();
+                targetScroll.current += orig.deltaY * 0.005;
+            },
+            onPress: (e) => {
+                if (!showRoom || reportOpen || isTransitioning) return;
+                const orig = e.event;
+                if (orig.touches && orig.touches.length === 1) {
+                    lastTouchX.current = orig.touches[0].clientX;
+                }
+            },
+            onDrag: (e) => {
+                if (!showRoom || reportOpen || isTransitioning) return;
+                const orig = e.event;
+                if (orig.touches && orig.touches.length === 1) {
+                    const deltaX = lastTouchX.current - orig.touches[0].clientX;
+                    lastTouchX.current = orig.touches[0].clientX;
+                    targetScroll.current += deltaX * 0.008;
+                }
+            }
+        });
+        return () => scrollObserver.kill();
+    }, [showRoom, reportOpen, isTransitioning]);
+
+    // 滚动平滑
+    useFrame((state, delta) => {
+        currentScroll.current = THREE.MathUtils.lerp(currentScroll.current, targetScroll.current, Math.min(delta, 0.033) * 5);
+    });
 
     // 响应式
     const [isMobile, setIsMobile] = useState(false);
@@ -221,7 +277,7 @@ const ChatRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                     maxWidth={6}
                     textAlign="center"
                 >
-                    晾衣绳上是我们 {fmt(total)} 句话的统计 · 点击纸条看完整报告
+                    滚动翻阅晾衣绳上的聊天纸条 · 点击纸条看完整报告
                 </Text>
 
                 {/* 庭院地面（手绘地板贴图，同旅行之门） */}
@@ -232,7 +288,7 @@ const ChatRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                     <meshBasicMaterial color="#666666" onBeforeCompile={onBeforeCompile} transparent={true} needsUpdate={true} />
                 </mesh>
 
-                {/* 晾着的聊天纸条 */}
+                {/* 晾着的聊天纸条（可横向滚动） */}
                 {chatNotes.map((note, i) => (
                     <ChatNoteCard
                         key={i}
@@ -241,18 +297,20 @@ const ChatRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                         note={note}
                         curve={curve}
                         paperTexture={paperTexture}
+                        currentScroll={currentScroll}
                         onClick={handleCardClick}
                         paintProgress={uniformsData.uPaintProgress}
                         roomOrigin={uniformsData.uRoomOrigin}
                         isMobile={isMobile}
                         isTransitioning={isTransitioning}
+                        interactionDisabled={reportOpen}
                     />
                 ))}
 
                 {/* 手绘云朵（与其它房间一致的点缀） */}
                 <GalleryClouds count={45} seed={2026} />
 
-                {/* 纸张点击音效（挂在场景原点附近） */}
+                {/* 纸张点击音效 */}
                 {!isWarmup && (
                     <PositionalAudio
                         ref={paperAudioRef}
@@ -264,12 +322,6 @@ const ChatRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                     />
                 )}
             </group>
-
-            {/* HTML 聊天报告（Portal 到 DOM，纸张风格面板） */}
-            {!isWarmup && reportOpen && createPortal(
-                <ChatReport onClose={() => setReportOpen(false)} />,
-                document.body
-            )}
         </group>
     );
 };
@@ -290,7 +342,7 @@ const ChatFloor = ({ onBeforeCompile }) => {
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
             <shapeGeometry args={[floorShape]} />
             <meshBasicMaterial
-                map={floorTexture}
+                map={floorTexture || undefined}
                 color="#e0e0e0"
                 side={THREE.DoubleSide}
                 transparent={true}
@@ -300,7 +352,7 @@ const ChatFloor = ({ onBeforeCompile }) => {
     );
 };
 
-// 延迟加载贴图的小包装（失败时退化为纯色地板）
+// 延迟加载贴图的小包装（失败时退化为纯色）
 const useTextureLazy = (url) => {
     const [tex, setTex] = useState(null);
     useEffect(() => {
@@ -319,45 +371,63 @@ const useTextureLazy = (url) => {
     return tex;
 };
 
-// 晾着的聊天纸条：木夹 + 手绘纸材质 + 微风摆动，点击打开报告
-const ChatNoteCard = memo(({ index, count, note, curve, paperTexture, onClick, paintProgress, roomOrigin, isMobile, isTransitioning }) => {
+// 晾着的聊天纸条：木夹 + 手绘纸材质 + 微风摆动 + 随滚动沿晾衣绳循环
+const ChatNoteCard = memo(({ index, count, note, curve, paperTexture, currentScroll, onClick, paintProgress, roomOrigin, isMobile, isTransitioning, interactionDisabled }) => {
     const cardRef = useRef();
     const [hovered, setHovered] = useState(false);
 
-    // 沿晾衣绳均匀分布
-    const u = useMemo(() => 0.5 + (index - (count - 1) / 2) * 0.14, [index, count]);
-    const basePos = useMemo(() => curve.getPointAt(THREE.MathUtils.clamp(u, 0, 1)), [curve, u]);
-
-    // 随机微摆参数
+    // 微摆参数（按索引错开）
     const swaySpeed = useRef(0.25 + (index % 3) * 0.08);
     const swayOffset = useRef(index * 1.7);
 
     useFrame((state) => {
         if (!cardRef.current) return;
         const t = state.clock.getElapsedTime();
+
+        // --- 横向滚动：displayX 循环映射到晾衣绳曲线（与旅行之门同款换行逻辑） ---
+        const totalWidth = count * GAP;
+        let rawX = (index * GAP) - currentScroll.current;
+        const halfWidth = totalWidth / 2;
+        let displayX = ((rawX + halfWidth) % totalWidth + totalWidth) % totalWidth - halfWidth;
+
+        // 曲线 X 范围 -12..12，把 displayX ±(totalWidth/2) 映射到 u 0..1
+        const u = THREE.MathUtils.clamp((displayX + halfWidth + 3) / (totalWidth + 6), 0, 1);
+        const pointOnCurve = curve.getPointAt(u);
+        cardRef.current.position.set(pointOnCurve.x, pointOnCurve.y, pointOnCurve.z);
+
         // 微风摆动
         cardRef.current.rotation.z = Math.sin(t * swaySpeed.current + swayOffset.current) * 0.05;
         cardRef.current.rotation.x = Math.cos(t * swaySpeed.current * 0.6 + swayOffset.current) * 0.03;
+
+        // 距离越远越小（近大远小的纸条）
+        const dist = Math.abs(displayX);
+        const scale = THREE.MathUtils.clamp(1 - (dist / 14), 0.7, 1);
+        cardRef.current.scale.setScalar(hovered ? scale * 1.08 : scale);
     });
 
     useEffect(() => {
-        document.body.style.cursor = (hovered && !isTransitioning) ? 'pointer' : 'auto';
+        document.body.style.cursor = (hovered && !interactionDisabled && !isTransitioning) ? 'pointer' : 'auto';
         return () => { document.body.style.cursor = 'auto'; };
-    }, [hovered, isTransitioning]);
+    }, [hovered, interactionDisabled, isTransitioning]);
 
     return (
         <group
             ref={cardRef}
-            position={[basePos.x, basePos.y, basePos.z]}
-            onClick={(e) => { e.stopPropagation(); onClick(); }}
-            onPointerEnter={(e) => { if (!isMobile && !isTransitioning) { e.stopPropagation(); setHovered(true); } }}
+            onClick={(e) => {
+                e.stopPropagation();
+                if (!interactionDisabled && !isTransitioning) onClick();
+            }}
+            onPointerEnter={(e) => {
+                if (isMobile || isTransitioning || interactionDisabled) return;
+                e.stopPropagation();
+                setHovered(true);
+            }}
             onPointerLeave={() => setHovered(false)}
-            scale={hovered ? 1.08 : 1}
         >
             {/* 木夹（与旅行之门同款贴图） */}
             <ChatClothespin />
 
-            {/* 纸条本体 */}
+            {/* 纸条本体（挂在夹子下方） */}
             <group position={[0, -1.05, 0]}>
                 <mesh>
                     <planeGeometry args={[1.5, 2, 16, 16]} />
