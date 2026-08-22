@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
     chatOverview, chatByDay, chatByHour, chatTopDays,
-    chatEmoji, chatFacts
+    chatEmoji, chatFacts, chatAnnual
 } from '../../../../chatStats.js';
 import { buildRelationshipInsights } from '../../../../utils/chatInsights.js';
 import './ChatReport.scss';
@@ -318,6 +318,95 @@ const ChatReport = ({ onClose, selectedMonth }) => {
                         <div className="rank-columns">
                             <RankList title="捞鱼最爱发的表情" items={chatEmoji.me.slice(0, 8)} color={ME_COLOR} />
                             <RankList title="星星布丁最爱发的表情" items={chatEmoji.her.slice(0, 8)} color={HER_COLOR} />
+                        </div>
+                    </section>
+
+                    {/* ===== 年度报告板块（恋爱后 2025-04-09 起统计） ===== */}
+
+                    {/* 秒回比赛 */}
+                    <section>
+                        <h3>⚡ 秒回比赛</h3>
+                        <p className="chart-note">
+                            统计每一次「你一句我一句」的交接：捞鱼中位数 <strong>{chatAnnual.reply.me.median_s} 秒</strong>，
+                            星星布丁中位数 <strong>{chatAnnual.reply.her.median_s} 秒</strong>。
+                            捞鱼有 <strong>{Math.round(chatAnnual.reply.me.within_1min / chatAnnual.reply.me.n * 100)}%</strong> 的回复在一分钟内发出，
+                            星星布丁是 <strong>{Math.round(chatAnnual.reply.her.within_1min / chatAnnual.reply.her.n * 100)}%</strong>。
+                            —— 手机永远为你亮着的那种喜欢。
+                        </p>
+                        <div className="annual-duel">
+                            <div className="annual-duel-side me">
+                                <div className="duel-name">捞鱼</div>
+                                <div className="duel-value">{chatAnnual.reply.me.median_s}s</div>
+                                <div className="duel-sub">中位回复时间</div>
+                            </div>
+                            <div className="annual-duel-vs">VS</div>
+                            <div className="annual-duel-side her">
+                                <div className="duel-name">星星布丁</div>
+                                <div className="duel-value">{chatAnnual.reply.her.median_s}s</div>
+                                <div className="duel-sub">中位回复时间</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* 语言年轮：月度热词演变 */}
+                    <section>
+                        <h3>🗣️ 我们的语言年轮</h3>
+                        <p className="chart-note">
+                            每个月说得最多的三个词，串起来就是我们的关系史：
+                            从刚在一起的「嗯嗯 / 晚安」，慢慢变成了「宝宝 / 嗯嘟 / 早安宝宝」。
+                        </p>
+                        <ol className="word-timeline">
+                            {Object.entries(chatAnnual.monthly_words).map(([month, words]) => (
+                                <li key={month} className="word-timeline-item">
+                                    <span className="wt-month">{month.replace('-', ' . ')}</span>
+                                    <span className="wt-words">
+                                        {words.map((w, i) => (
+                                            <span key={w} className={`wt-word wt-${i === 0 ? 'hot' : i === 1 ? 'mid' : 'low'}`}>{w}</span>
+                                        ))}
+                                    </span>
+                                </li>
+                            ))}
+                        </ol>
+                    </section>
+
+                    {/* 暗语词典 */}
+                    <section>
+                        <h3>📖 我们的暗语词典</h3>
+                        <p className="chart-note">这些词几乎只出现在一个人的输入框里——是各自的口头禅签名。</p>
+                        <div className="dict-columns">
+                            <div className="dict-card me">
+                                <h4>捞鱼方言 🐟</h4>
+                                {chatAnnual.exclusive_me.map(([w, n]) => (
+                                    <div key={w} className="dict-row"><span className="dict-word">{w}</span><span className="dict-count">×{n}</span></div>
+                                ))}
+                            </div>
+                            <div className="dict-card her">
+                                <h4>布丁方言 🍮</h4>
+                                {chatAnnual.exclusive_her.map(([w, n]) => (
+                                    <div key={w} className="dict-row"><span className="dict-word">{w}</span><span className="dict-count">×{n}</span></div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* 晨昏属性 */}
+                    <section>
+                        <h3>🌙 晨昏属性鉴定</h3>
+                        <p className="chart-note">
+                            晚上 22 点到凌晨 2 点：捞鱼 {fmt(chatAnnual.night_me)} 条 vs 星星布丁 {fmt(chatAnnual.night_her)} 条 ——
+                            两个人都是<strong>夜猫子体质</strong>，深夜是我们的主场。
+                            每天的最后一句，捞鱼说了 <strong>{chatAnnual.last_daily_me}</strong> 天，星星布丁说了 <strong>{chatAnnual.last_daily_her}</strong> 天。
+                        </p>
+                    </section>
+
+                    {/* 聊天纪录 */}
+                    <section>
+                        <h3>🏅 聊天纪录保持者</h3>
+                        <div className="fact-grid">
+                            <div className="fact-card">🎬 对话马拉松<br /><strong>{fmt(chatAnnual.marathon.count)} 条</strong><br />{chatAnnual.marathon.start} 起，连聊 {chatAnnual.marathon.hours} 小时</div>
+                            <div className="fact-card">🔥 连续活跃<br /><strong>{chatAnnual.streak_days} 天</strong><br />每天都说线上的话，从未断更</div>
+                            <div className="fact-card">🤫 最长沉默<br /><strong>{chatAnnual.silence_hours} 小时</strong><br />{chatAnnual.silence_from} 起（应该是大吵一架或者出远门啦）</div>
+                            <div className="fact-card">🌅 晨间担当<br /><strong>捞鱼</strong><br />早 6-9 点发了 {fmt(chatAnnual.morning_me)} 条，比布丁多 {fmt(chatAnnual.morning_me - chatAnnual.morning_her)} 条</div>
                         </div>
                     </section>
 
